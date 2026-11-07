@@ -9,6 +9,7 @@ signal audio_cue(name: String)
 var age := 0.0
 var gentle_motion := false
 var scrim := 0.0
+var result_background:TextureRect
 var hero_reveal := 0.0
 var star_scales := [0.0, 0.0, 0.0]
 var banner: Control
@@ -41,6 +42,14 @@ func show_score(result: Dictionary) -> void:
 	reward_label.text = L.t("+%d coins" % result.coins)
 
 func setup(atlas: Texture2D, moves: int, best: int, last_level: bool, gentle: bool) -> void:
+	result_background=TextureRect.new();result_background.name="ResultBackground"
+	result_background.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	result_background.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	result_background.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var game=get_parent()
+	if is_instance_valid(game):result_background.texture=game.backdrop
+	var background_material=ShaderMaterial.new();background_material.shader=load("res://scripts/result_background.gdshader")
+	result_background.material=background_material;add_child(result_background)
 	size=Vector2(720,1120);layout_direction=Control.LAYOUT_DIRECTION_LTR;mouse_filter=Control.MOUSE_FILTER_STOP;z_index=10
 	gentle_motion=gentle;target_moves=moves
 	result_art=preload("res://assets/branding/result_royal_assets_v1.png")
@@ -97,6 +106,9 @@ func setup(atlas: Texture2D, moves: int, best: int, last_level: bool, gentle: bo
 func layout_result()->void:
 	var parent=get_parent();var safe:Rect2=parent.content_rect() if parent.has_method("content_rect") else Rect2(Vector2.ZERO,get_viewport_rect().size)
 	var factor=minf(1.08,minf((safe.size.x-36)/560.0,(safe.size.y-36)/830.0));scale=Vector2.ONE*factor;position=safe.get_center()-Vector2(360,545)*factor
+	if is_instance_valid(result_background):
+		result_background.position=get_global_transform().affine_inverse()*Vector2.ZERO
+		result_background.size=get_viewport_rect().size/scale
 
 func cue(name: String) -> void:
 	if name in cue_history:

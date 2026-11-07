@@ -16,6 +16,7 @@ func run()->void:
  assert(not w.snore.playing)
  g.audio.set_enabled(true);w._process(.05);assert(w.snore.playing)
  w.note_move();assert(not w.idle_sleeping and not w.snore.playing);w._process(.05);assert(w.frame_state!="sleep")
+ w._process(1.8) # Finish the new wake/hat-fix reaction before sleeping again.
  w.age=45;w.last_activity=0;w._process(.05);assert(w.idle_sleeping)
  g.show_menu("pause");w._process(.05);assert(not w.snore.playing)
  g.audio.set_enabled(false);g.free();await process_frame;print("PASS all rescued breeds/counts, witch idle sleep/closed eyes, looped snore, input wake, pause mute");quit()

@@ -1,17 +1,40 @@
 extends RefCounted
 # One fixed skeleton. Angles/targets are continuous; root and global scale never animate.
-const DURATIONS={"mischief_spell":3.0,"evil_idle":4.8,"inspect_staff":2.6,"taunt":2.4,"evil_laugh":2.8,"mock_player":2.6,"angry":2.8,"shocked":2.2,"evil_spell":2.8,"nervous":4.8,"panic":2.4,"defeated":2.6,"defeated_idle":4.8,"victory_laugh":3.2,"fake_cry":2.8,"broom_entry":4.8}
+const DURATIONS={"sort_grumble":1.45,"composure":1.8,"wake_fumble":1.65,"combo_glance":.85,"surprise_quick":.95,"mock_quick":1.1,"mischief_spell":3.0,"evil_idle":4.8,"inspect_staff":2.6,"taunt":2.4,"evil_laugh":2.8,"mock_player":2.6,"angry":2.8,"shocked":2.2,"evil_spell":2.8,"nervous":4.8,"panic":2.4,"defeated":2.6,"defeated_idle":4.8,"victory_laugh":3.2,"fake_cry":2.8,"broom_entry":4.8}
 const IMPACT_TIME=1.08
 static func duration(state: String) -> float:return float(DURATIONS.get(state,4.8))
 static func eased(a: float,b: float,t: float) -> float:return smoothstep(a,b,t)
 static func pulse(t: float,start: float,rise: float,fall: float,end: float) -> float:return eased(start,rise,t)*(1-eased(fall,end,t))
 static func neutral() -> Dictionary:
-	return {"body_angle":0.0,"head_angle":0.0,"body_y":0.0,"head_y":0.0,"left_x":-49.0,"left_y":-32.0,"right_x":49.0,"right_y":-32.0,"staff_angle":-.025,"staff_show":1.0,"staff_drop":0.0,"broom":0.0,"feet_up":0.0,"smile":.28,"mouth":.05,"anger":0.0,"sad":0.0,"surprise":0.0,"blink":0.0,"gaze_x":0.0,"gaze_y":0.0,"sweat":0.0,"tear":0.0,"tear_phase":0.0,"spell":0.0,"point":0.0}
+	return {"hat_tilt":0.0,"hat_raise":0.0,"face_hand":0.0,"body_angle":0.0,"head_angle":0.0,"body_y":0.0,"head_y":0.0,"left_x":-49.0,"left_y":-32.0,"right_x":49.0,"right_y":-32.0,"staff_angle":-.025,"staff_show":1.0,"staff_drop":0.0,"broom":0.0,"feet_up":0.0,"smile":.28,"mouth":.05,"anger":0.0,"sad":0.0,"surprise":0.0,"blink":0.0,"gaze_x":0.0,"gaze_y":0.0,"sweat":0.0,"tear":0.0,"tear_phase":0.0,"spell":0.0,"point":0.0}
 static func sample(state: String,time: float) -> Dictionary:
 	var p:=neutral();var d:=duration(state);var t:=clampf(time,0,d)
 	var u:=t/d;var breathe:=sin(TAU*t/4.8)
 	if state in ["evil_idle","nervous","defeated_idle","broom_entry"]:t=fposmod(maxf(time,0),d);u=t/d;breathe=sin(TAU*u)
 	match state:
+		"sort_grumble":
+			var e=pulse(t,.02,.30,.95,1.45);var surprise=pulse(t,.02,.16,.25,.45)
+			p.surprise=.55*surprise;p.anger=.85*e;p.smile=.28*(1-e);p.mouth=.05+.10*e
+			p.gaze_y=-1.3*e;p.head_angle=-.035*e
+			p.right_x=lerpf(49,44,e);p.right_y=lerpf(-32,-48,e);p.staff_angle=-.025+.035*e
+			p.left_x=lerpf(-49,-39,e);p.left_y=lerpf(-32,-53,e)
+		"composure":
+			var wipe=pulse(t,.10,.42,.72,1.12);var proud=smoothstep(.95,1.40,t)*(1-smoothstep(1.55,d,t))
+			p.left_x=lerpf(-49,-34,wipe);p.left_y=lerpf(-32,-171,wipe);p.face_hand=wipe
+			p.sweat=.7*(1-smoothstep(.45,1.1,t));p.gaze_x=-1.7*wipe;p.smile=.28+.18*proud
+			p.head_angle=-.03*wipe;p.body_angle=-.014*proud;p.head_y=-1.3*proud
+		"wake_fumble":
+			var startle=pulse(t,0,.13,.24,.48);var fix=pulse(t,.32,.65,.95,1.35)
+			p.surprise=.65*startle;p.blink=.85*(1-smoothstep(0,.16,t));p.head_y=-2.2*startle;p.head_angle=.045*startle
+			p.hat_tilt=.18*pulse(t,.03,.18,.52,1.15);p.hat_raise=2.5*startle
+			p.left_x=lerpf(-49,-47,fix);p.left_y=lerpf(-32,-219,fix);p.face_hand=fix
+			p.smile=.28+.17*smoothstep(1.05,1.35,t)*(1-smoothstep(1.45,d,t))
+		"combo_glance","surprise_quick":
+			var e=pulse(t,.02,.22,d-.25,d)
+			p.surprise=.34*e;p.head_angle=-.025*e;p.gaze_y=-.6*e;p.smile=.28-.25*e
+		"mock_quick":
+			var e=pulse(t,.03,.30,.72,d)
+			p.smile=.28+.33*e;p.head_angle=.035*e;p.mouth=.05+.20*e;p.left_x=lerpf(-49,-56,e);p.left_y=lerpf(-32,-47,e)
 		"mischief_spell":
 			p=sample("evil_spell",t)
 			var laugh:=pulse(t,.12,.40,1.45,2.0)

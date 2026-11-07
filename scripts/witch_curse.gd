@@ -21,6 +21,7 @@ func has_alternative(g, excluded: int) -> bool:
 			if b!=excluded and g.legal(g.tubes,a,b):return true
 	return false
 func try_cast(g) -> void:
+	if g.wizard.presentation_busy:return
 	var hard: bool=g.levels[g.level_index].get("difficulty","")=="hard"
 	var maximum := 2 if hard and g.level_index>=30 else 1
 	if casts>=maximum or pending>=0 or left>0 or g.level_index<15:return
@@ -61,7 +62,7 @@ func release(g) -> void:
 	g.message="The spell faded. Keep sorting!";g.audio.play("escape");g.refresh()
 func update(delta: float,g) -> void:
 	if not g.audio.suspension_reasons.is_empty() or g.entering or g.busy or g.drag_active or g.pending_reward>=0:return
-	if pending>=0 and not launched:
+	if pending>=0 and not launched and not g.wizard.presentation_busy:
 		warning_left=maxf(0,warning_left-delta)
 		if warning_left==0:launched=true;g.wizard.cast_obstacle()
 	if left>0:

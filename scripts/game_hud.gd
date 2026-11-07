@@ -16,6 +16,8 @@ var gentle := false
 var pulse_ages := [10.0,10.0,10.0]
 var pending: Array[int] = []
 var cue_delay := 0.0
+var bonus_pulse:=10.0
+var star_effects_allowed:=true
 var detail: Label
 var rule: Label
 var mascot: AtlasTexture
@@ -68,7 +70,7 @@ func update_progress(value: float, cap: int, complete_count: int, total: int, go
 			if not pending.has(index):
 				pending.append(index)
 	detail.text = L.t("%d/%d" % [complete_count,total])
-	rule.text = L.t("3 stars: %d moves, no help" % goal if possible==3 else "%d stars available" % possible)
+	rule.text = L.t("Star progress %d / 30" % roundi(fraction*30))
 	tooltip_text = L.t(rule.text + ". Fill matching tubes to light stars.")
 	queue_redraw()
 
@@ -76,8 +78,9 @@ func _process(delta: float) -> void:
 	displayed_fraction = move_toward(displayed_fraction,minf(fraction,possible/3.0),delta*2.0)
 	for i in range(3):
 		pulse_ages[i] += delta
+	bonus_pulse+=delta
 	cue_delay -= delta
-	if not pending.is_empty() and cue_delay<=0 and displayed_fraction>=pending[0]/3.0-0.0001:
+	if star_effects_allowed and not pending.is_empty() and cue_delay<=0 and displayed_fraction>=pending[0]/3.0-0.0001:
 		var index: int = pending.pop_front()
 		highest_earned = maxi(highest_earned,index)
 		pulse_ages[index-1] = 0
@@ -116,6 +119,7 @@ func _draw() -> void:
 		var icon_size:=mascot.get_size()*(48.0/maxf(mascot.get_width(),mascot.get_height()))
 		draw_texture_rect(mascot,Rect2(Vector2(548,31)-icon_size*.5,icon_size),false)
 	rounded_box(Rect2(220,12,286,40),Color("0c192a"),19,Color("f8e6bd"))
+	if bonus_pulse<.5:rounded_box(Rect2(217,9,292,46),Color(1,.75,.15,(1-bonus_pulse/.5)*.16),21,Color(1,.88,.4,(1-bonus_pulse/.5)*.7))
 	if displayed_fraction>0.001:
 		rounded_box(Rect2(225,17,maxf(10,276*displayed_fraction),30),Color("efc44f"),14,Color("ffe7a0"))
 	for i in range(3):
@@ -123,10 +127,11 @@ func _draw() -> void:
 		var age: float = pulse_ages[i]
 		var scale_value := 1.0
 		if age<0.65 and not gentle:
-			scale_value += sin(age/0.65*PI)*0.65
+			scale_value += sin(clampf(age/.35,0,1)*PI)*.35
 		var tint := Color("ffdc7c") if i<earned and displayed_fraction>=(i+1)/3.0-0.0001 else Color("2a3c51")
 		if age<0.8:
 			var glow := 1-age/0.8
+			for ring in range(5,0,-1):draw_circle(center,15+ring*4,Color(1,.74,.15,glow*.065))
 			draw_circle(center,28,Color(1,0.83,0.35,glow*0.3))
 			if not gentle:
 				draw_arc(center,18+age*32,0,TAU,40,Color(1,0.91,0.60,glow),2.5,true)
@@ -152,7 +157,7 @@ func draw_footprints(p: Vector2) -> void:
 		oval_icon(q,Vector2(3.3,5.2),gold,.4)
 		oval_icon(q+Vector2(2,-5.5),Vector2(3,2.7),gold,.4)
 func draw_world_icon(p: Vector2) -> void:
-	match [0,2,4,5,8,5][clampi(world_index,0,5)]:
+	match [0,2,4,5,8,5,0][clampi(world_index,0,6)]:
 		0:
 			draw_circle(p,11,Color("d5e9ff"))
 			draw_circle(p+Vector2(4,-4),9,Color("101d3e"))

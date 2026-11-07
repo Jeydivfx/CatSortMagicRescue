@@ -908,5 +908,445 @@
     "%d / %d مراحل مكتملة",
     "%d / %d seviye tamamlandı",
     "%d / %d مرحله کامل شده"
+  ],
+  "STAR BONUS!": [
+    "BONUS ÉTOILE !",
+    "¡BONUS DE ESTRELLA!",
+    "BONUS STELLA!",
+    "STJÄRNBONUS!",
+    "STJERNEBONUS!",
+    "مكافأة النجمة!",
+    "YILDIZ BONUSU!",
+    "پاداش ستاره!"
+  ],
+  "STAR EARNED!": [
+    "ÉTOILE GAGNÉE !",
+    "¡ESTRELLA GANADA!",
+    "STELLA OTTENUTA!",
+    "STJÄRNA INTJÄNAD!",
+    "STJERNE OPPTJENT!",
+    "حصلت على نجمة!",
+    "YILDIZ KAZANILDI!",
+    "ستاره گرفتی!"
+  ],
+  "Already collected": [
+    "Déjà récupéré",
+    "Ya recogido",
+    "Già raccolto",
+    "Redan hämtad",
+    "Allerede hentet",
+    "تم جمعها سابقًا",
+    "Zaten alındı",
+    "قبلاً دریافت شده"
+  ],
+  "AMAZING": [
+    "INCROYABLE",
+    "INCREÍBLE",
+    "FANTASTICO",
+    "FANTASTISKT",
+    "FANTASTISK",
+    "مذهل",
+    "HARİKA",
+    "عالی"
+  ],
+  "SUPER": [
+    "SUPER",
+    "SÚPER",
+    "SUPER",
+    "SUPER",
+    "SUPER",
+    "رائع",
+    "SÜPER",
+    "فوق‌العاده"
+  ],
+  "PURRFECT": [
+    "PARFAIT",
+    "¡PURRFECTO!",
+    "PERFETTO",
+    "PURRFEKT",
+    "PURRFEKT",
+    "مثالي",
+    "MIRIL MÜKEMMEL",
+    "پیشی‌نظیر"
+  ],
+  "COMBO!": [
+    "COMBO !",
+    "¡COMBO!",
+    "COMBO!",
+    "KOMBO!",
+    "KOMBO!",
+    "كومبو!",
+    "KOMBO!",
+    "کمبو!"
+  ],
+  "Star progress %d / 30": [
+    "Progression des étoiles %d / 30",
+    "Progreso de estrellas %d / 30",
+    "Progresso stelle %d / 30",
+    "Stjärnframsteg %d / 30",
+    "Stjerneframgang %d / 30",
+    "تقدم النجوم %d / 30",
+    "Yıldız ilerlemesi %d / 30",
+    "پیشرفت ستاره‌ها %d / 30"
+  ],
+  "Moonlit Garden": [
+    "Jardin au clair de lune",
+    "Jardín a la luz de la luna",
+    "Giardino al chiaro di luna",
+    "Månskensgården",
+    "Månehagen",
+    "حديقة ضوء القمر",
+    "Mehtap Bahçesi",
+    "باغ مهتابی"
+  ],
+  "Only matching kittens can share my tubes.": [
+    "Seuls les chatons identiques partagent mes tubes.",
+    "Solo los gatitos iguales comparten mis tubos.",
+    "Solo gattini uguali possono condividere i miei tubi.",
+    "Bara likadana kattungar får dela mina rör.",
+    "Bare like kattunger får dele rørene mine.",
+    "القطط المتشابهة فقط تتشارك أنابيبي.",
+    "Tüplerimi yalnızca aynı yavrular paylaşabilir.",
+    "فقط پیشی‌های هم‌نوع توی لوله‌هام جا می‌شن."
+  ],
+  "These noisy kittens are staying with me!": [
+    "Ces chatons bruyants restent avec moi !",
+    "¡Estos gatitos ruidosos se quedan conmigo!",
+    "Questi gattini rumorosi restano con me!",
+    "De här högljudda kattungarna stannar hos mig!",
+    "Disse bråkete kattungene blir hos meg!",
+    "هذه القطط المشاغبة ستبقى معي!",
+    "Bu gürültücü yavrular benimle kalacak!",
+    "این پیشی‌های پرسروصدا پیش خودم می‌مونن!"
+  ],
+  "A quiet round? Don't get too comfortable.": [
+    "Un moment de calme ? Ne te détends pas trop.",
+    "¿Una ronda tranquila? No te confíes.",
+    "Un turno tranquillo? Non rilassarti troppo.",
+    "En lugn omgång? Bli inte för bekväm.",
+    "En rolig runde? Ikke slapp av for mye.",
+    "جولة هادئة؟ لا تطمئن كثيرًا.",
+    "Sakin bir tur mu? Fazla rahatlama.",
+    "یه دور آروم؟ زیادی خیالت راحت نشه."
+  ],
+  "Four matching kittens break my spell... don't get ideas!": [
+    "Quatre chatons identiques brisent mon sort... pas d'idées !",
+    "Cuatro gatitos iguales rompen mi hechizo... ¡ni lo intentes!",
+    "Quattro gattini uguali spezzano l'incantesimo... non provarci!",
+    "Fyra likadana kattungar bryter min förtrollning... försök inte!",
+    "Fire like kattunger bryter trolldommen... ikke prøv deg!",
+    "أربع قطط متشابهة تكسر سحري... لا تفكر في ذلك!",
+    "Dört aynı yavru büyümü bozar... aklına bile getirme!",
+    "چهار پیشی هم‌نوع طلسمم رو می‌شکنن... فکرش رو هم نکن!"
+  ],
+  "That chorus... it's breaking my spell!": [
+    "Ce chœur... il brise mon sort !",
+    "Ese coro... ¡está rompiendo mi hechizo!",
+    "Quel coro... sta spezzando il mio incantesimo!",
+    "Den kören... den bryter min förtrollning!",
+    "Det koret... det bryter trolldommen min!",
+    "هذا المواء الجماعي... إنه يكسر سحري!",
+    "Bu koro... büyümü bozuyor!",
+    "این میوی گروهی... داره طلسمم رو می‌شکنه!"
+  ],
+  "No! Another crack in my spell!": [
+    "Non ! Encore une fissure dans mon sort !",
+    "¡No! ¡Otra grieta en mi hechizo!",
+    "No! Un'altra crepa nel mio incantesimo!",
+    "Nej! Ännu en spricka i min förtrollning!",
+    "Nei! Enda en sprekk i trolldommen min!",
+    "لا! شرخ آخر في سحري!",
+    "Hayır! Büyüm bir kez daha çatladı!",
+    "نه! بازم طلسمم ترک برداشت!"
+  ],
+  "No! My spell... my kittens!": [
+    "Non ! Mon sort... mes chatons !",
+    "¡No! ¡Mi hechizo... mis gatitos!",
+    "No! Il mio incantesimo... i miei gattini!",
+    "Nej! Min förtrollning... mina kattungar!",
+    "Nei! Trolldommen min... kattungene mine!",
+    "لا! سحري... قططي!",
+    "Hayır! Büyüm... yavrularım!",
+    "نه! طلسمم... پیشی‌هام!"
+  ],
+  "Out of moves! My spell wins!": [
+    "Plus de coups ! Mon sort a gagné !",
+    "¡Sin movimientos! ¡Mi hechizo gana!",
+    "Mosse finite! Il mio incantesimo vince!",
+    "Inga drag kvar! Min förtrollning vinner!",
+    "Ingen trekk igjen! Trolldommen min vinner!",
+    "نفدت الحركات! سحري ينتصر!",
+    "Hamlen kalmadı! Büyüm kazandı!",
+    "حرکت‌هات تموم شد! طلسم من برد!"
+  ],
+  "You can't squeeze another kitten in there!": [
+    "Tu ne peux plus y faire entrer de chaton !",
+    "¡No puedes meter otro gatito ahí!",
+    "Non puoi infilarci un altro gattino!",
+    "Du får inte plats med en kattunge till där!",
+    "Det er ikke plass til en kattunge til der!",
+    "لا يمكنك حشر قطة أخرى هناك!",
+    "Oraya bir yavru daha sığdıramazsın!",
+    "دیگه یه پیشی هم اون تو جا نمی‌شه!"
+  ],
+  "Rewinding? I'll be watching.": [
+    "Tu reviens en arrière ? Je te surveille.",
+    "¿Volviendo atrás? Te estaré vigilando.",
+    "Torni indietro? Ti tengo d'occhio.",
+    "Ångrar du dig? Jag håller ögonen på dig.",
+    "Angrer du? Jeg følger med.",
+    "تتراجع؟ سأراقبك.",
+    "Geri mi alıyorsun? Gözüm üstünde.",
+    "برمی‌گردی عقب؟ حواسم بهته."
+  ],
+  "An extra tube? That's cheating!": [
+    "Un tube en plus ? C'est de la triche !",
+    "¿Un tubo extra? ¡Eso es trampa!",
+    "Un tubo in più? Non vale!",
+    "Ett extra rör? Det är fusk!",
+    "Et ekstra rør? Det er juks!",
+    "أنبوب إضافي؟ هذا غش!",
+    "Fazladan tüp mü? Bu hile!",
+    "یه لولهٔ اضافه؟ این که تقلبه!"
+  ],
+  "Fine. Watch those glowing tubes.": [
+    "Bon. Regarde les tubes lumineux.",
+    "Bien. Mira esos tubos iluminados.",
+    "Va bene. Guarda i tubi luminosi.",
+    "Okej. Titta på de lysande rören.",
+    "Greit. Se på de lysende rørene.",
+    "حسنًا. راقب الأنابيب المضيئة.",
+    "Peki. Parlayan tüplere bak.",
+    "باشه. اون لوله‌های نورانی رو نگاه کن."
+  ],
+  "Let me think... don't rush me.": [
+    "Laisse-moi réfléchir... pas si vite.",
+    "Déjame pensar... no me apures.",
+    "Fammi pensare... non mettermi fretta.",
+    "Låt mig tänka... stressa mig inte.",
+    "La meg tenke... ikke stress meg.",
+    "دعني أفكر... لا تستعجلني.",
+    "Bir düşüneyim... acele ettirme.",
+    "بذار فکر کنم... عجله‌ام نده."
+  ],
+  "Stuck? Rewind or face my spell again!": [
+    "Bloqué ? Recule ou affronte encore mon sort !",
+    "¿Atascado? ¡Retrocede o vuelve a enfrentar mi hechizo!",
+    "Bloccato? Torna indietro o riaffronta il mio incantesimo!",
+    "Fastnat? Ångra eller möt min förtrollning igen!",
+    "Står du fast? Angre eller møt trolldommen igjen!",
+    "عالِق؟ تراجع أو واجه سحري مجددًا!",
+    "Takıldın mı? Geri al ya da büyümle yeniden yüzleş!",
+    "گیر کردی؟ آندو بزن یا دوباره با طلسمم روبه‌رو شو!"
+  ],
+  "The video failed. Try again, if you dare!": [
+    "La vidéo a échoué. Réessaie, si tu l'oses !",
+    "El vídeo falló. ¡Inténtalo otra vez, si te atreves!",
+    "Il video non va. Riprova, se osi!",
+    "Videon misslyckades. Försök igen, om du vågar!",
+    "Videoen feilet. Prøv igjen, om du tør!",
+    "تعذر تشغيل الفيديو. حاول مجددًا إن تجرأت!",
+    "Video açılmadı. Cesaretin varsa tekrar dene!",
+    "ویدیو پخش نشد. اگه جرئت داری دوباره امتحان کن!"
+  ],
+  "You closed the video! No extra trick for you.": [
+    "Tu as fermé la vidéo ! Pas de tour en plus.",
+    "¡Cerraste el vídeo! Nada de trucos extra.",
+    "Hai chiuso il video! Niente trucco extra.",
+    "Du stängde videon! Inga extra knep för dig.",
+    "Du lukket videoen! Ingen ekstra triks til deg.",
+    "أغلقت الفيديو! لا حيلة إضافية لك.",
+    "Videoyu kapattın! Sana fazladan numara yok.",
+    "ویدیو رو بستی! دیگه خبری از کمک اضافه نیست."
+  ],
+  "I'm aiming at this tube. Dare to move it?": [
+    "Je vise ce tube. Tu oses le déplacer ?",
+    "Apunto a este tubo. ¿Te atreves a moverlo?",
+    "Miro a questo tubo. Osi spostarlo?",
+    "Jag siktar på det här röret. Vågar du flytta det?",
+    "Jeg sikter på dette røret. Tør du flytte det?",
+    "أستهدف هذا الأنبوب. أتجرؤ على تحريكه؟",
+    "Bu tüpe nişan aldım. Oynatmaya cesaretin var mı?",
+    "این لوله رو نشونه گرفتم. جرئت داری جابه‌جاش کن!"
+  ],
+  "My seal lasts two moves. Use another tube!": [
+    "Mon sceau dure deux coups. Utilise un autre tube !",
+    "Mi sello dura dos movimientos. ¡Usa otro tubo!",
+    "Il mio sigillo dura due mosse. Usa un altro tubo!",
+    "Mitt sigill varar två drag. Använd ett annat rör!",
+    "Seglet mitt varer to trekk. Bruk et annet rør!",
+    "ختمي يدوم حركتين. استخدم أنبوبًا آخر!",
+    "Mührüm iki hamle sürer. Başka tüp kullan!",
+    "مُهرم دو حرکت دوام داره. برو سراغ یه لولهٔ دیگه!"
+  ],
+  "You interrupted my spell? How dare you!": [
+    "Tu as interrompu mon sort ? Quelle insolence !",
+    "¿Interrumpiste mi hechizo? ¡Cómo te atreves!",
+    "Hai interrotto il mio incantesimo? Come osi!",
+    "Avbröt du min förtrollning? Hur vågar du!",
+    "Avbrøt du trolldommen min? Hvordan våger du!",
+    "قاطعت سحري؟ كيف تجرؤ!",
+    "Büyümü mü bozdun? Ne cüretle!",
+    "طلسمم رو قطع کردی؟ چطور جرئت کردی!"
+  ],
+  "My seal faded... this isn't over!": [
+    "Mon sceau s'est dissipé... ce n'est pas fini !",
+    "Mi sello desapareció... ¡esto no acaba aquí!",
+    "Il mio sigillo è svanito... non è finita!",
+    "Mitt sigill försvann... det här är inte över!",
+    "Seglet mitt ble borte... dette er ikke over!",
+    "تلاشى ختمي... لم ينتهِ الأمر!",
+    "Mührüm kayboldu... daha bitmedi!",
+    "مُهرم محو شد... هنوز تموم نشده!"
+  ],
+  "Time for my little switching trick!": [
+    "Place à mon petit tour d'échange !",
+    "¡Hora de mi truquito de intercambio!",
+    "È ora del mio trucchetto di scambio!",
+    "Dags för mitt lilla bytestrick!",
+    "Tid for mitt lille byttetriks!",
+    "حان وقت حيلة التبديل الصغيرة!",
+    "Küçük yer değiştirme numaramın zamanı!",
+    "وقت ترفند کوچولوی جابه‌جایی منه!"
+  ],
+  "Switched! I'll give you three moves to recover.": [
+    "Échangés ! Je t'accorde trois coups pour réparer ça.",
+    "¡Cambiados! Te doy tres movimientos para arreglarlo.",
+    "Scambiati! Ti concedo tre mosse per rimediare.",
+    "Bytt! Du får tre drag för att rätta till det.",
+    "Byttet! Du får tre trekk til å ordne opp.",
+    "تم التبديل! سأمنحك ثلاث حركات لإصلاح الأمر.",
+    "Değiştiler! Toparlaman için üç hamle veriyorum.",
+    "جابه‌جا شدن! سه حرکت بهت می‌دم که درستش کنی."
+  ],
+  "Another noisy kitten to keep in line!": [
+    "Encore un chaton bruyant à discipliner !",
+    "¡Otro gatito ruidoso al que poner en su sitio!",
+    "Un altro gattino rumoroso da tenere a bada!",
+    "Ännu en högljudd kattunge att hålla ordning på!",
+    "Enda en bråkete kattunge å holde styr på!",
+    "قطة مشاغبة أخرى لأضبطها!",
+    "Yola getireceğim bir gürültücü yavru daha!",
+    "یه پیشی پرسروصدای دیگه که باید ادبش کنم!"
+  ],
+  "You need %d coins for that little trick.": [
+    "Il te faut %d pièces pour ce petit tour.",
+    "Necesitas %d monedas para ese truquito.",
+    "Ti servono %d monete per quel trucchetto.",
+    "Du behöver %d mynt för det lilla tricket.",
+    "Du trenger %d mynter for det lille trikset.",
+    "تحتاج إلى %d عملة لهذه الحيلة الصغيرة.",
+    "O küçük numara için %d altın gerekli.",
+    "برای اون ترفند کوچولو %d سکه لازم داری."
+  ],
+  "Fine! Tube %d to tube %d. Happy now?": [
+    "Bon ! Du tube %d au tube %d. Content ?",
+    "¡Bien! Del tubo %d al tubo %d. ¿Contento?",
+    "Va bene! Dal tubo %d al tubo %d. Contento?",
+    "Okej! Från rör %d till rör %d. Nöjd nu?",
+    "Greit! Fra rør %d til rør %d. Fornøyd nå?",
+    "حسنًا! من الأنبوب %d إلى الأنبوب %d. هل رضيت؟",
+    "Peki! %d numaralı tüpten %d numaralı tüpe. Mutlu musun?",
+    "باشه! از لولهٔ %d به لولهٔ %d. حالا راضی شدی؟"
+  ],
+  "You haven't beaten me yet!": [
+    "Tu ne m'as pas encore vaincue !",
+    "¡Todavía no me has vencido!",
+    "Non mi hai ancora sconfitta!",
+    "Du har inte besegrat mig än!",
+    "Du har ikke slått meg ennå!",
+    "لم تهزمني بعد!",
+    "Beni daha yenemedin!",
+    "هنوز منو شکست ندادی!"
+  ],
+  "Not another one! Leave my spell alone!": [
+    "Pas encore ! Laisse mon sort tranquille !",
+    "¡Otra vez no! ¡Deja mi hechizo en paz!",
+    "Un altro no! Lascia stare il mio incantesimo!",
+    "Inte en till! Låt min förtrollning vara!",
+    "Ikke en til! La trolldommen min være!",
+    "ليس مجددًا! اترك سحري وشأنه!",
+    "Bir tane daha mı? Büyümü rahat bırak!",
+    "بازم یکی دیگه؟ دست از سر طلسمم بردار!"
+  ],
+  "Stop that! Those kittens are mine!": [
+    "Arrête ! Ces chatons sont à moi !",
+    "¡Basta! ¡Esos gatitos son míos!",
+    "Smettila! Quei gattini sono miei!",
+    "Sluta! De där kattungarna är mina!",
+    "Slutt! De kattungene er mine!",
+    "توقف! تلك القطط لي!",
+    "Dur! O yavrular benim!",
+    "بس کن! اون پیشی‌ها مال منن!"
+  ],
+  "Everything is going to plan... mostly.": [
+    "Tout se passe comme prévu... ou presque.",
+    "Todo va según el plan... más o menos.",
+    "Tutto procede secondo i piani... più o meno.",
+    "Allt går enligt planen... nästan.",
+    "Alt går etter planen... stort sett.",
+    "كل شيء يسير حسب الخطة... تقريبًا.",
+    "Her şey plana uygun... sayılır.",
+    "همه‌چی دقیقاً طبق نقشه‌ست... تقریباً."
+  ],
+  "I wasn't asleep! I was casting with my eyes closed!": [
+    "Je ne dormais pas ! Je lançais un sort les yeux fermés !",
+    "¡No dormía! ¡Hacía magia con los ojos cerrados!",
+    "Non dormivo! Facevo magie a occhi chiusi!",
+    "Jag sov inte! Jag trollade med slutna ögon!",
+    "Jeg sov ikke! Jeg tryllet med lukkede øyne!",
+    "لم أكن نائمة! كنت ألقي السحر بعينين مغمضتين!",
+    "Uyumuyordum! Gözlerim kapalı büyü yapıyordum!",
+    "خواب نبودم! داشتم با چشم بسته جادو می‌کردم!"
+  ],
+  "Hey! I liked that mistake!": [
+    "Hé ! Elle me plaisait, cette erreur !",
+    "¡Eh! ¡Ese error me gustaba!",
+    "Ehi! Quell'errore mi piaceva!",
+    "Hallå! Jag gillade det där misstaget!",
+    "Hei! Jeg likte den feilen!",
+    "مهلًا! لقد أعجبني ذلك الخطأ!",
+    "Hey! O hatayı sevmiştim!",
+    "هی! اون اشتباهت رو دوست داشتم!"
+  ],
+  "Fine. Only because I won't stay here all night!": [
+    "Bon. Mais je ne vais pas rester ici toute la nuit !",
+    "Vale. ¡Pero no pienso quedarme aquí toda la noche!",
+    "Va bene. Ma non resto qui tutta la notte!",
+    "Okej. Men jag tänker inte stanna här hela natten!",
+    "Greit. Men jeg blir ikke her hele natten!",
+    "حسنًا. لكنني لن أبقى هنا طوال الليل!",
+    "Peki. Ama bütün gece burada kalacak değilim!",
+    "باشه، فقط چون نمی‌خوام تا صبح اینجا باشیم!"
+  ],
+  "Who taught you that?!": [
+    "Qui t'a appris ça ?!",
+    "¡¿Quién te enseñó eso?!",
+    "Chi te l'ha insegnato?!",
+    "Vem lärde dig det där?!",
+    "Hvem lærte deg det der?!",
+    "من علّمك ذلك؟!",
+    "Bunu sana kim öğretti?!",
+    "این یکی رو کی بهت یاد داده؟!"
+  ],
+  "At least meow quietly on your way out!": [
+    "Au moins, miaulez doucement en partant !",
+    "¡Al menos maúllen bajito al salir!",
+    "Almeno miagolate piano mentre uscite!",
+    "Jama åtminstone tyst när ni går!",
+    "Mjau i det minste stille på vei ut!",
+    "على الأقل مواء هادئ عند خروجكم!",
+    "Bari çıkarken sessiz miyavlayın!",
+    "حداقل موقع رفتن آروم میو کنین!"
+  ],
+  "See? I told you my spell worked!": [
+    "Tu vois ? Je l'avais dit, mon sort fonctionne !",
+    "¿Ves? ¡Te dije que mi hechizo funcionaba!",
+    "Visto? Te l'avevo detto che il mio incantesimo funzionava!",
+    "Ser du? Jag sa ju att min förtrollning fungerade!",
+    "Ser du? Jeg sa jo at trolldommen min virket!",
+    "أرأيت؟ قلت لك إن سحري يعمل!",
+    "Gördün mü? Büyümün işe yaradığını söylemiştim!",
+    "دیدی؟ گفتم طلسمم کار می‌کنه!"
   ]
 }

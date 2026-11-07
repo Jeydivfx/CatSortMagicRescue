@@ -6,7 +6,8 @@ const WORLDS = [
 	{"name":"Crystal Cave", "file":"res://assets/environments/cave.png", "accent":"7fd9dc", "shade":"102d36", "particle":"9cecf0"},
 	{"name":"Forest Cottage", "file":"res://assets/environments/cottage.png", "accent":"d9b784", "shade":"263024", "particle":"ffe2a5"},
 	{"name":"Magic Forest", "file":"res://assets/environments/enchanted_forest.png", "accent":"8fbace", "shade":"162a39", "particle":"a9e8d4"},
-	{"name":"Witch Cabin", "file":"res://assets/environments/classic_witch_cabin_v2.png", "accent":"bc96ed", "shade":"172737", "particle":"efc78b"}
+	{"name":"Witch Cabin", "file":"res://assets/environments/classic_witch_cabin_v2.png", "accent":"bc96ed", "shade":"172737", "particle":"efc78b"},
+	{"name":"Moonlit Garden", "file":"res://assets/environments/moonlit_witch_garden.png", "accent":"97c9c9", "shade":"152c3d", "particle":"e8e6a8"}
 ]
 
 static func for_level(level: int, override_world: int = -1) -> int:

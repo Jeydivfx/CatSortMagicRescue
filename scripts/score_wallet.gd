@@ -5,11 +5,17 @@ var total_score := 0
 var records: Dictionary = {}
 const SCORE_VERSION=2
 var legacy_total_score:=0
+var star_claims:Dictionary={}
+const STAR_BONUS_COINS=5
 
 func restore(saved: Dictionary, catalog:Array=[]) -> void:
 	coins=maxi(0,int(saved.get("coins",100)))
 	legacy_total_score=maxi(0,int(saved.get("legacy_total_score",saved.get("total_score",0))))
 	records=saved.get("score_records",{}).duplicate(true)
+	star_claims=saved.get("star_claims",{}).duplicate(true)
+	# Completed records predating this feature already received their rewards.
+	for key in records:
+		if not star_claims.has(key):star_claims[key]=clampi(int(records[key].get("stars",0)),0,3)
 	var migrating=int(saved.get("score_version",1))<SCORE_VERSION
 	total_score=0
 	for key in records:
@@ -33,9 +39,9 @@ func star_rating(moves: int, target: int, assisted: bool) -> int:
 		stars = mini(stars,2)
 	return stars
 
-func award(level: int, moves: int, target: int, assisted: bool, hard: bool=false) -> Dictionary:
+func award(level: int, moves: int, target: int, assisted: bool, hard: bool=false, stars_override:int=-1) -> Dictionary:
 	var budget := maxi(3,target)
-	var stars := star_rating(moves,target,assisted)
+	var stars := clampi(stars_override,1,3) if stars_override>=0 else star_rating(moves,target,assisted)
 	var efficiency_bonus:=5 if moves<budget and not assisted else 0
 	var difficulty_bonus:=5 if hard else 0
 	var score:=10+stars*10+efficiency_bonus+difficulty_bonus
@@ -43,7 +49,7 @@ func award(level: int, moves: int, target: int, assisted: bool, hard: bool=false
 	var old: Dictionary = records.get(key,{})
 	var old_score := int(old.get("score",0))
 	var gain := maxi(0,score-old_score)
-	var reward := (15 + stars*5 + mini(15,level/50)) if old.is_empty() else (5 if gain>0 else 0)
+	var reward := 15 if old.is_empty() else 0
 	if gain>0:
 		records[key]=old.duplicate(true)
 		records[key].merge({"score":score,"stars":stars,"score_version":SCORE_VERSION,"moves":moves,"target":budget,"assisted":assisted,"hard":hard},true)
@@ -57,3 +63,11 @@ func buy_hint(level: int) -> bool:
 		return false
 	coins -= cost
 	return true
+
+func claim_star(level:int,index:int)->int:
+	if level<0 or index<1 or index>3:return 0
+	var key=str(level);var previous=clampi(int(star_claims.get(key,0)),0,3)
+	if index<=previous:return 0
+	var gain=(index-previous)*STAR_BONUS_COINS
+	star_claims[key]=index;coins+=gain
+	return gain

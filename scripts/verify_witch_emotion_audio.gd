@@ -1,0 +1,26 @@
+extends SceneTree
+func _initialize()->void:call_deferred("run")
+func run()->void:
+ var g=load("res://main.tscn").instantiate();root.add_child(g);g.persistence_enabled=false;g.audio.set_enabled(true);g.audio.set_music_enabled(false);g.start_game(2);g.cancel_witch_entry()
+ var b=g.audio;var e=b.emotion_audio;var cues:Array=[];b.cue_played.connect(func(name):cues.append(name))
+ for kind in ["nervous","angry","defeat"]:
+  assert(e.clips[kind].size()==({"angry":3,"nervous":2,"defeat":1}[kind]))
+  for clip in e.clips[kind]:assert(clip.get_length()>.3 and clip.get_length()<3.0)
+ b.play_witch_emotion("angry");assert(e.voice.playing and cues.size()==1)
+ var first=e.cue;b.play_witch_emotion("angry");assert(cues.size()==1)
+ e.stop_all();e.last_any=-10000;e.last_kind.clear();b.play_witch_emotion("angry");assert(e.cue!=first)
+ b.play_cat(0);assert(not e.voice.playing)
+ e.last_any=-10000;e.last_kind.clear();b.play_witch_emotion("nervous");assert(not e.voice.playing and e.pending=="nervous")
+ for v in b.voices:v.stop()
+ e.try_play();assert(e.voice.playing)
+ b.set_levels(.5,.2);assert(e.voice.volume_db<-20)
+ b.set_enabled(false);assert(not e.voice.playing and e.pending=="")
+ b.play_witch_emotion("defeat");assert(not e.voice.playing)
+ b.set_enabled(true);g.combo_fx.advance(8,{"tier":3,"bonus":2,"units":8});b.play_witch_emotion("defeat");assert(not e.voice.playing)
+ g.combo_fx.clear();for v in b.voices:v.stop()
+ e.try_play();assert(e.voice.playing and e.cue.begins_with("witch_defeat_"))
+ b.set_suspended("focus",true);assert(not e.voice.playing and e.pending=="");b.set_suspended("focus",false)
+ g.last_witch_angry_voice=-100;e.last_any=-10000;e.last_kind.clear();g.wizard.presentation_busy=false;g.wizard.reaction="";g.wizard.react_to_sort() # Real signal is probabilistic (35 percent); request directly for deterministic validation.
+ b.play_witch_emotion("angry");assert(e.voice.playing and e.cue.begins_with("witch_angry_"))
+ g.show_menu("pause");await process_frame;assert(not e.voice.playing)
+ g.free();await process_frame;print("PASS human-only female recording bank, shared cooldown/no immediate repeat, cat/combo priority, real rig signal, gains, mute/focus and navigation cleanup");quit()

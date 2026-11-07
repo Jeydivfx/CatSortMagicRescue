@@ -1,5 +1,7 @@
 extends Control
 
+signal angry_started
+signal composure_started
 signal laugh_started
 signal irritation_started
 signal cry_started
@@ -31,8 +33,11 @@ var cry_emitted := false
 var defeat_age := 0.0
 var impact_played := false
 var allow_idle := true
+var presentation_busy:=false
 var last_activity := 0.0
 var near_win := false
+var composure_done:=false
+var recently_woke_until:=-10.0
 var progress_tension:=0.0
 var player_lost := false
 var reaction := ""
@@ -74,7 +79,8 @@ var frame_state:=""
 var frame_started:=0.0
 var near_win_since:=0.0
 var effects_layer: Node2D
-var queued_sort:=false
+var queued_sort:=0
+var sort_reaction_count:=0
 
 func part(parent: Node, painter: Callable) -> Node2D:
 	var node := Node2D.new()
@@ -117,7 +123,9 @@ func _ready() -> void:
 	pose()
 
 func reset() -> void:
-	queued_sort=false
+	presentation_busy=false
+	queued_sort=0
+	sort_reaction_count=0
 	frame_state="";frame_started=age;near_win_since=age
 	gesture_age=10
 	gesture_envelope=0
@@ -145,6 +153,7 @@ func reset() -> void:
 	impact_played = false
 	allow_idle = true
 	near_win = false
+	composure_done=false;recently_woke_until=-10.0
 	progress_tension=0
 	player_lost = false
 	reaction = ""
@@ -209,21 +218,30 @@ func cast_obstacle() -> void:
 	laugh_left = 0
 
 func react_to_sort() -> void:
-	if reaction=="curse" and reaction_left>0:
-		queued_sort=true
+	if presentation_busy:queued_sort+=1;return
+	if reaction in ["curse","mischief","sort","sort_grumble"] and reaction_left>0:
+		queued_sort+=1
 		return
+	idle_sleeping=false;sleeping=false
+	if is_instance_valid(snore):snore.stop()
+	last_activity=age
+	sort_reaction_count+=1
 	irritation_left = 1.0
-	reaction = "sort"
-	reaction_left = 2.8
+	reaction = "sort" if sort_reaction_count%2==1 else "sort_grumble"
+	reaction_left = 2.8 if reaction=="sort" else 1.45
 	reaction_age = 0
 	sort_impact_played = false
 	laugh_left = 0
 	angry_age = 0
 	next_laugh = maxf(next_laugh,age+5)
 	irritation_started.emit()
+	angry_started.emit()
 
 func note_move() -> void:
+	var was_asleep=idle_sleeping
 	idle_sleeping=false;sleeping=false
+	if was_asleep and not presentation_busy and not defeated and not player_lost:
+		recently_woke_until=age+.7;wake_fumble()
 	if is_instance_valid(snore):snore.stop()
 	last_activity = age
 	next_laugh = maxf(next_laugh,age+8)
@@ -232,25 +250,37 @@ func note_move() -> void:
 		laugh_left = 0
 		irritation_started.emit()
 
+func wake_fumble()->void:
+	if defeated or player_lost or entry_flying or presentation_busy:return
+	idle_sleeping=false;sleeping=false;last_activity=age
+	if is_instance_valid(snore):snore.stop()
+	reaction="wake";reaction_age=0;reaction_left=1.65;laugh_left=0;next_laugh=age+10
+
 func set_near_win(value: bool) -> void:
 	if value and not near_win:near_win_since=age
 	near_win = value
 
 func react_good_move() -> void:
+	if presentation_busy:return
 	if defeated or player_lost or age<reaction_cooldown or reaction in ["sort","curse"] and reaction_left>0: return
 	reaction = "surprise"
-	reaction_left = 2.2
+	reaction_left = .95
 	reaction_age = 0
-	reaction_cooldown = age+3
+	reaction_cooldown = age+5
 	laugh_left = 0
 
 func react_mistake() -> void:
+	if presentation_busy:return
 	if defeated or player_lost or reaction=="sort" and reaction_left>0 or age<reaction_cooldown: return
 	reaction = "mistake"
-	reaction_left = 2.6
+	reaction_left = 1.1
 	reaction_age = 0
-	reaction_cooldown = age+3
-	throw_magic(.6)
+	reaction_cooldown = age+4.5
+
+func react_combo() -> void:
+	if defeated or player_lost or reaction in ["curse","mischief"]:return
+	reaction="combo";reaction_left=.85;reaction_age=0;laugh_left=0;irritation_left=0
+	reaction_cooldown=age+3
 
 func celebrate_player_loss() -> void:
 	player_lost = true
@@ -304,29 +334,34 @@ func _process(delta: float) -> void:
 	sleep_fx.queue_redraw()
 	gaze = gaze.lerp(gaze_target,1-exp(-delta*7))
 	gesture_age+=delta
-	var can_gesture:=allow_idle and reaction=="" and not sleeping and not entry_flying and not defeated and not player_lost and not near_win and not angry
+	var can_gesture:=not presentation_busy and allow_idle and reaction=="" and not sleeping and not entry_flying and not defeated and not player_lost and not near_win and not angry
 	if can_gesture and age>=next_gesture:begin_gesture((gesture_kind+1)%3)
 	var gesture_target: float=pow(sin(clampf(gesture_age/gesture_duration,0,1)*PI),2) if can_gesture and gesture_age<gesture_duration else 0.0
 	gesture_envelope=lerpf(gesture_envelope,gesture_target,1-exp(-delta*12))
+	if near_win and not composure_done and not presentation_busy and not defeated and not player_lost and not entry_flying and not sleeping and reaction=="":
+		composure_done=true;reaction="composure";reaction_age=0;reaction_left=1.8;laugh_left=0
+		composure_started.emit()
 	casting_age += delta
 	for spell in spells:
 		var previous_age:float=spell.age
 		spell.age += delta
 		if previous_age<spell.duration and spell.age>=spell.duration:magic_impact.emit()
 	spells = spells.filter(func(spell): return spell.age<spell.duration+.5)
-	if (player_lost and not sleeping or near_win) and age>=next_magic:
+	if not presentation_busy and (player_lost and not sleeping or near_win) and age>=next_magic:
 		throw_magic(1.0 if player_lost else .45)
 		next_magic = age+(1.4 if player_lost else 3.2)
-	reaction_age += delta
-	reaction_left = maxf(0,reaction_left-delta)
-	if reaction in ["sort","taunt","curse","mischief"] and reaction_age>=1.08 and not sort_impact_played:
+	var hold_spell=presentation_busy and reaction in ["curse","mischief","sort","sort_grumble"]
+	if not hold_spell:
+		reaction_age += delta
+		reaction_left = maxf(0,reaction_left-delta)
+	if reaction in ["sort","taunt","curse","mischief"] and reaction_age>=1.08 and not sort_impact_played and not presentation_busy:
 		sort_impact_played = true
 		staff_impact.emit()
 		throw_magic(.85)
 	if reaction_left<=0 and not defeated and not player_lost:
 		reaction = ""
-		if queued_sort:
-			queued_sort=false
+		if queued_sort>0 and not presentation_busy:
+			queued_sort-=1
 			react_to_sort()
 	if defeated:
 		defeat_age += delta
@@ -339,7 +374,7 @@ func _process(delta: float) -> void:
 			throw_magic(1.2)
 	irritation_left = maxf(0,irritation_left-delta)
 	var irritated := angry or irritation_left>0
-	if allow_idle and not sleeping and not irritated and not player_lost and not near_win and reaction=="" and age-last_activity>=8 and age>=next_laugh:
+	if not presentation_busy and allow_idle and not sleeping and not irritated and not player_lost and not near_win and reaction=="" and age-last_activity>=8 and age>=next_laugh:
 		laugh_left = 2.8
 		laugh_duration = 2.8
 		reaction = "idle"
@@ -470,10 +505,14 @@ func render_authored_frames() -> void:
 		desired="victory_laugh" if reaction_age<4.4 else "evil_idle"
 		clip_time=minf(reaction_age,3.2) if reaction_age<4.4 else reaction_age-4.4
 	elif reaction in ["sort","taunt"]:desired="angry";clip_time=reaction_age
+	elif reaction=="sort_grumble":desired="sort_grumble";clip_time=reaction_age
 	elif reaction=="mischief":desired="mischief_spell";clip_time=reaction_age
 	elif reaction=="curse":desired="evil_spell";clip_time=reaction_age
-	elif reaction=="surprise":desired="shocked";clip_time=reaction_age
-	elif reaction=="mistake":desired="mock_player";clip_time=reaction_age
+	elif reaction=="wake":desired="wake_fumble";clip_time=reaction_age
+	elif reaction=="composure":desired="composure";clip_time=reaction_age
+	elif reaction=="combo":desired="combo_glance";clip_time=reaction_age
+	elif reaction=="surprise":desired="surprise_quick";clip_time=reaction_age
+	elif reaction=="mistake":desired="mock_quick";clip_time=reaction_age
 	elif laugh_left>0:desired="evil_laugh";clip_time=(laugh_duration-laugh_left)*2.8/maxf(.2,laugh_duration)
 	elif near_win:
 		desired="panic" if age-near_win_since<2.4 else "nervous"

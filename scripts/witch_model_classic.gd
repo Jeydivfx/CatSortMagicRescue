@@ -10,8 +10,9 @@ func apply_pose(p: Dictionary) -> void:
 	var adjusted:=p.duplicate()
 	adjusted.left_y-=32*smoothstep(-160,-32,p.left_y);adjusted.right_y-=32*smoothstep(-160,-32,p.right_y)
 	super.apply_pose(adjusted)
-	hat_art.rotation=-p.head_angle*.18+p.surprise*.025
-	shoulder_l.z_index=4 if p.tear>.05 or p.point>.5 else 0
+	hat_art.rotation=-p.head_angle*.18+p.surprise*.025+float(p.get("hat_tilt",0))
+	hat_art.position=Vector2(-2,-121-float(p.get("hat_raise",0)))
+	shoulder_l.z_index=4 if p.tear>.05 or p.point>.5 or float(p.get("face_hand",0))>.05 else 0
 	shoulder_r.z_index=4 if p.tear>.05 else 0
 func draw_face() -> void:
 	if pose_data.is_empty():return

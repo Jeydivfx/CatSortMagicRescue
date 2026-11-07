@@ -21,6 +21,7 @@ var last_cues: Dictionary={}
 var effects_gain := 0.80
 var suspension_reasons: Dictionary = {}
 var sleep_audio: Node
+var emotion_audio:Node
 var celebration: AudioStreamPlayer
 var celebrating := false
 var result_cheering := false
@@ -51,9 +52,11 @@ func _ready() -> void:
 		sounds[cue] = load("res://assets/audio/sfx_v2/%s.wav" % cue)
 	sounds["witch_laugh_loss"] = load("res://assets/audio/sfx_v2/witch_laugh_loss.wav")
 	sounds["witch_cry"] = load("res://assets/audio/sfx_v2/witch_cry.wav")
-	sounds["witch_upset"] = load("res://assets/audio/sfx_v2/witch_upset.wav")
+	sounds["witch_angry_new"] = load("res://assets/audio/universfield-angry-female-144242.mp3")
 	for cue in ["magic_contact","result_victory_jingle"]:
 		sounds[cue]=load("res://assets/audio/sfx_v2/%s.wav" % cue)
+	for tier in [3,5,10]:sounds["combo_%d" % tier]=load("res://assets/audio/sfx_v2/combo_%d.wav" % tier)
+	for tier in [1,2,3]:sounds["star_fill_%d" % tier]=load("res://assets/audio/sfx_v2/star_fill_%d.wav" % tier)
 	sounds["staff_thud"] = load("res://assets/audio/sfx_v2/staff_thud.wav")
 	for i in range(3):
 		sounds["star_%d" % i] = load("res://assets/audio/star_%d.wav" % i)
@@ -67,6 +70,7 @@ func _ready() -> void:
 		var key: String = recording["id"]
 		sounds[key] = load("res://assets/audio/sfx_v2/cat_%s.wav" % key)
 		meow_names.append(key)
+	sounds["combo_meow"]=sounds["recorded_02"] # Licensed 0.47-second signature.
 	for i in range(6):
 		var voice := AudioStreamPlayer.new()
 		voice.bus="Cat Effects"
@@ -91,11 +95,13 @@ func _ready() -> void:
 	result_voice.finished.connect(stop_result_joy)
 	set_enabled(enabled)
 	sleep_audio=preload("res://scripts/cat_sleep_audio.gd").new();add_child(sleep_audio)
+	emotion_audio=preload("res://scripts/witch_emotion_audio.gd").new();emotion_audio.bank=self;add_child(emotion_audio)
 	# The owning scene restores saved audio preferences before starting music.
 
 func set_enabled(value: bool) -> void:
 	enabled = value
 	if not enabled:
+		if is_instance_valid(emotion_audio):emotion_audio.stop_all()
 		if is_instance_valid(sleep_audio):sleep_audio.stop_immediately()
 		stop_result_joy()
 		stop_celebration()
@@ -123,6 +129,7 @@ func set_levels(music_level: float, effects_level: float) -> void:
 		duck_tween.kill()
 	if is_instance_valid(music):
 		music.volume_db = music_base_db()
+	if is_instance_valid(emotion_audio):emotion_audio.update_volume()
 	for voice in voices:
 		voice.volume_db = float(voice.get_meta("base_db",-12.0))+linear_to_db(maxf(0.0001,effects_gain))
 	if is_instance_valid(celebration):
@@ -131,6 +138,7 @@ func set_levels(music_level: float, effects_level: float) -> void:
 
 func set_suspended(reason: String, value: bool) -> void:
 	if value:
+		if is_instance_valid(emotion_audio):emotion_audio.stop_all()
 		if is_instance_valid(sleep_audio):sleep_audio.stop_immediately()
 		suspension_reasons[reason] = true
 		for voice in voices:
@@ -208,6 +216,7 @@ func stop_result_joy() -> void:
 		duck_tween.tween_property(music,"volume_db",music_base_db(),.65).set_trans(Tween.TRANS_SINE)
 
 func play(name: String) -> void:
+	if name.begins_with("combo_") or name.begins_with("witch_laugh") or name=="witch_cry":stop_witch_emotions()
 	if name=="result_victory_jingle":
 		start_result_joy()
 		return
@@ -239,6 +248,12 @@ func play(name: String) -> void:
 		base_db = -7.0
 	elif name=="witch_upset":
 		base_db = -6.0
+	elif name.begins_with("combo_"):
+		base_db=-10.5
+	elif name.begins_with("star_fill_"):
+		base_db=-13.0
+	elif name in ["star_bonus","coin_collect"]:
+		base_db=-9.5
 	elif name=="magic_contact":
 		base_db=-11.0
 	elif name=="result_victory_jingle":
@@ -289,6 +304,7 @@ func choose_cat_voice(cat_kind: int) -> Dictionary:
 	return {"source": chosen, "pitch": CAT_PITCHES[kind]}
 
 func play_cat(cat_kind: int) -> void:
+	stop_witch_emotions()
 	if not enabled or not suspension_reasons.is_empty():
 		return
 	var choice := choose_cat_voice(cat_kind)
@@ -311,6 +327,7 @@ func play_soft_cat(cat_kind: int) -> void:
 	voice.volume_db = -16.0+linear_to_db(maxf(.0001,effects_gain))
 
 func play_chorus(cat_kind: int, finale: bool = false) -> void:
+	stop_witch_emotions()
 	if not enabled or not suspension_reasons.is_empty(): return
 	# Three actual cat recordings, softened before summing, form one rescue call.
 	stop_cue("cat")
@@ -336,3 +353,9 @@ func _exit_tree() -> void:
 	for voice in voices:
 		voice.stop()
 		voice.stream = null
+
+func play_witch_emotion(kind:String)->void:
+	if is_instance_valid(emotion_audio):emotion_audio.request(kind)
+
+func stop_witch_emotions()->void:
+	if is_instance_valid(emotion_audio):emotion_audio.stop_all()

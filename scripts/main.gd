@@ -25,18 +25,22 @@ var story_progress = preload("res://scripts/story_progress.gd").new()
 var story_scene: Control
 var tutorial_until := -1.0
 var final_chorus_played := false
+var witch_defeat_waiting:=false
 var entry_variant := -1
 var extra_used := false
 var flying := -1
 var fly_position := Vector2.ZERO
 var clock := 0.0
+var last_witch_angry_voice := -100.0
 var message := "Tap a tube, then its destination"
 var hint_pair: Array = []
 var ui: Control
 var status: Label
 var speech_age := 0.0
+var witch_dialogue=preload("res://scripts/witch_dialogue.gd").new()
 var witch_tap_until := -10.0
 var witch_reply := ""
+var pending_witch_joke:=""
 var magic_exchange: Node2D
 var curse = preload("res://scripts/witch_curse.gd").new()
 var mischief=preload("res://scripts/witch_mischief.gd").new()
@@ -109,6 +113,9 @@ var game_ui: Control
 var hud: Control
 var undo_button: Button
 var undo_left := 3
+var combo_fx:Control
+var combo_progress=preload("res://scripts/combo_progress.gd").new()
+var round_star_coins:=0
 var pending_reward_kind := "tube"
 var level_map: Control
 var wizard: Control
@@ -123,6 +130,7 @@ var previous_backdrop: Texture2D
 var environment_blend := 1.0
 
 func _ready() -> void:
+	Engine.max_fps=60
 	get_tree().quit_on_go_back=false
 	if OS.get_name() == "Android":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -283,7 +291,7 @@ func save_progress() -> void:
 	file.store_string(JSON.stringify(progress_snapshot()))
 
 func progress_snapshot() -> Dictionary:
-	return {"story":story_progress.snapshot(),"language":language,"unlocked": unlocked, "reduced_motion": reduced_motion, "animation_off":animation_off, "sound_enabled": sound_enabled, "music_enabled": music_enabled, "music_volume":music_volume,"effects_volume":effects_volume,"best_moves": best_moves, "coins":wallet.coins,"total_score":wallet.total_score,"score_version":wallet.SCORE_VERSION,"legacy_total_score":wallet.legacy_total_score,"score_records":wallet.records,"environment_override":environment_override}
+	return {"story":story_progress.snapshot(),"language":language,"unlocked": unlocked, "reduced_motion": reduced_motion, "animation_off":animation_off, "sound_enabled": sound_enabled, "music_enabled": music_enabled, "music_volume":music_volume,"effects_volume":effects_volume,"best_moves": best_moves, "coins":wallet.coins,"star_claims":wallet.star_claims,"total_score":wallet.total_score,"score_version":wallet.SCORE_VERSION,"legacy_total_score":wallet.legacy_total_score,"score_records":wallet.records,"environment_override":environment_override}
 
 func change_language(code: String) -> void:
 	L.set_locale(code)
@@ -308,6 +316,7 @@ func show_menu(page: String = "menu") -> void:
 	if is_instance_valid(audio):audio.stop_cue("witch_cry")
 	if busy:
 		return
+	audio.stop_witch_emotions()
 	cancel_story()
 	if is_instance_valid(menu_intro):
 		menu_intro.kill()
@@ -315,6 +324,8 @@ func show_menu(page: String = "menu") -> void:
 	clear_win()
 	clear_loss()
 	screen = page
+	if is_instance_valid(hud):hud.set_process(false)
+	if page!="pause" and is_instance_valid(combo_fx):combo_fx.clear()
 	ui.visible = false
 	cat_layer.visible = false
 	if is_instance_valid(menu_ui):
@@ -443,6 +454,7 @@ func navigate_back() -> void:
 
 func resume_game() -> void:
 	screen = "game"
+	if is_instance_valid(hud):hud.set_process(true)
 	menu_ui.hide()
 	menu_cats.hide()
 	ui.show()
@@ -459,6 +471,7 @@ func credit_link(value: String, y: float, url: String) -> void:
 
 func start_game(index: int, with_entry: bool = false) -> void:
 	screen = "game"
+	if is_instance_valid(hud):hud.set_process(true)
 	menu_ui.visible = false
 	menu_cats.visible = false
 	ui.visible = true
@@ -583,6 +596,7 @@ func build_ui() -> void:
 	hud.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	hud.position = Vector2(12,12)
 	ui.add_child(hud)
+	hud.star_reached.connect(on_star_bonus)
 	var root_ui := ui
 	ui = hud
 	var pause = button_at("II",Rect2(3,3,58,58),func():
@@ -608,15 +622,23 @@ func build_ui() -> void:
 	wizard.position = Vector2(8,656)
 	wizard.size = Vector2(204,216)
 	ui.add_child(wizard)
+	wizard.composure_started.connect(func():
+		if screen=="game" and not won and not lost:
+			message="witch_composure";audio.play_witch_emotion("nervous");refresh())
 	wizard.laugh_started.connect(func(): audio.play("witch_laugh"))
 	wizard.entry_laugh_started.connect(func(): audio.play_entry(wizard.flight_style))
 	wizard.loss_laugh_started.connect(func(): audio.play("witch_laugh_loss"))
+	wizard.angry_started.connect(func():
+		if screen == "game" and not won and not lost:
+			if clock - last_witch_angry_voice >= 12.0 and randf() < 0.35:
+				last_witch_angry_voice = clock
+				audio.play_witch_emotion("angry"))
 	wizard.irritation_started.connect(func(): audio.stop_cue("witch_laugh"))
-	wizard.cry_started.connect(func(): audio.play("witch_cry"))
-	wizard.defeat_started.connect(func(): audio.play("witch_upset"))
+	wizard.cry_started.connect(func(): audio.stop_witch_emotions();audio.play("witch_cry"))
+	wizard.defeat_started.connect(func(): audio.play_witch_emotion("defeat"))
 	wizard.staff_impact.connect(on_witch_staff_impact)
 	wizard.magic_impact.connect(func():
-		if screen=="game" and not entering:audio.play("magic_contact"))
+		if screen=="game" and not entering and not wizard.presentation_busy:audio.play("magic_contact"))
 	var touch_witch:=Button.new()
 	touch_witch.name="WitchTouch"
 	touch_witch.size=Vector2(190,216)
@@ -664,6 +686,7 @@ func build_ui() -> void:
 	banner.name = "BannerReservation"
 
 func load_level(index: int) -> void:
+	audio.stop_witch_emotions()
 	cat_last_activity=clock
 	audio.stop_cue("witch_cry")
 	if busy:
@@ -681,9 +704,13 @@ func load_level(index: int) -> void:
 	history.clear()
 	moves = 0
 	undo_left = 3
+	round_star_coins=0
+	if is_instance_valid(combo_fx):combo_fx.queue_free()
+	combo_fx=null
 	wizard.reset()
 	rescue_sound_played = false
 	final_chorus_played = false
+	witch_defeat_waiting=false
 	tutorial_until = -1
 	escape_sound_played = false
 	selected = -1
@@ -694,6 +721,7 @@ func load_level(index: int) -> void:
 	level_reward.clear()
 	witch_tap_until = -10
 	witch_reply = ""
+	witch_dialogue.reset();pending_witch_joke=""
 	speech_age = 0
 	status.modulate.a = 0
 	ui.get_node("WitchSpeech").modulate.a = 0
@@ -717,7 +745,12 @@ func load_level(index: int) -> void:
 	build_solution_lookup()
 	var total: int = levels[index].get("colors",2)
 	var complete_count: int = tubes.filter(func(tube): return is_complete(tube)).size()
-	hud.reset_progress(float(complete_count)/maxi(1,total),3)
+	combo_progress.reset(tubes)
+	combo_fx=preload("res://scripts/combo_reward_effect.gd").new();combo_fx.game=self;add_child(combo_fx)
+	combo_fx.progress_presented.connect(refresh)
+	combo_fx.tier_started.connect(func(tier:int):
+		if tier==10:pending_witch_joke="witch_combo_ten")
+	hud.reset_progress(0,3)
 	refresh()
 
 func refresh() -> void:
@@ -731,7 +764,7 @@ func refresh() -> void:
 	move_label.text = L.t("Moves left  %d" % maxi(0,move_limit()-moves))
 	var limits := preload("res://scripts/move_budget.gd").limits(target)
 	limits.z=move_limit()
-	move_label.tooltip_text = L.t("3 stars: %d  •  2 stars: %d  •  Limit: %d" % [limits.x,limits.y,limits.z])
+	move_label.tooltip_text = L.t("Star progress %d / 30" % combo_progress.units())
 	var total: int = levels[level_index].get("colors",2)
 	var complete_count: int = tubes.filter(func(tube): return is_complete(tube)).size()
 	hud.world_index = maxi(0,environment_index)
@@ -740,16 +773,18 @@ func refresh() -> void:
 	wizard.set_near_win(not won and not lost and complete_count==total-1)
 	wizard.progress_tension=maxf(wizard.progress_tension,clampf(float(complete_count)/maxi(1,total),0,1))
 	rescued_label.text = L.t("All %d kittens are free!" % (total*4) if won else "Spell weakened  %d / %d" % [complete_count,total])
-	hud.update_progress(float(complete_count)/maxi(1,total),wallet.star_rating(moves,target,hint_used or extra_used),complete_count,total,target)
-	status.text = L.t(message)
-	if clock<tutorial_until and not won: status.text = L.t("Hear that? Their chorus cracked the spell!")
+	hud.star_effects_allowed=not is_instance_valid(combo_fx) or not combo_fx.active() or combo_fx.landed
+	hud.update_progress(star_progress_units()/30.0,3,complete_count,total,target)
+	hud.tooltip_text=L.t("Star progress %d / 30" % star_progress_units())
+	witch_dialogue.offer(message,self)
+	witch_dialogue.apply(self)
 	progress_label.text = L.t(str(EnvironmentCatalog.WORLDS[maxi(0,environment_index)].name))
 	hud.center_caption(progress_label,true)
 	hud.center_caption(move_label,false)
 	if won:
-		status.text = L.t("The spell is broken! Run, kittens!")
+		witch_dialogue.offer("The spell is broken! Run, kittens!",self);witch_dialogue.apply(self)
 	elif lost:
-		status.text = L.t("Out of moves. Try again or rewind.")
+		witch_dialogue.offer("Out of moves. Try again or rewind.",self);witch_dialogue.apply(self)
 	next_button.text = L.t("Next  >" if not won else "Let's go!  >")
 	next_button.disabled = busy or level_index + 1 >= unlocked or level_index + 1 >= levels.size()
 	next_button.visible = false
@@ -770,6 +805,21 @@ func refresh() -> void:
 		action_button.queue_redraw()
 	L.restore_x(game_ui if is_instance_valid(game_ui) else ui)
 	queue_redraw()
+
+func star_progress_units()->int:
+	return int(combo_fx.presented_units) if is_instance_valid(combo_fx) else combo_progress.units()
+
+func on_star_bonus(index:int)->void:
+	if screen!="game" or lost or entering:return
+	audio.play("star_fill_%d" % index)
+
+func register_star_coins()->void:
+	# Currency follows logical progress, never a potentially interrupted animation.
+	var gain:int=wallet.claim_star(level_index,combo_progress.stars())
+	if gain<=0:return
+	round_star_coins+=gain
+	save_progress()
+	coin_label.text=L.digits(str(wallet.coins))
 
 func move_target() -> int:
 	var reference: int = levels[level_index].get("solution_length",3)
@@ -847,6 +897,13 @@ func _process(delta: float) -> void:
 				actor.animate_sleep(clock,clock-cat_last_activity,screen=="menu" and not animation_off,reduced_motion)
 		queue_redraw()
 		return
+	var combo_focus=is_instance_valid(combo_fx) and combo_fx.active()
+	if combo_focus and not wizard.presentation_busy:
+		audio.stop_cue("witch_laugh");audio.stop_witch_emotions()
+	wizard.presentation_busy=combo_focus
+	if not combo_focus and not pending_witch_joke.is_empty():
+		if not won and not lost and not entering:message=pending_witch_joke;refresh()
+		pending_witch_joke=""
 	mischief.update(delta,self)
 	curse.update(delta,self)
 	update_speech(delta)
@@ -854,11 +911,11 @@ func _process(delta: float) -> void:
 	var direction: Vector2=watch-(wizard.position+Vector2(84,62))
 	wizard.gaze_target=Vector2(clampf(direction.x/180,-2.6,2.6),clampf(direction.y/220,-2.2,1.5)) if not entering and not won and not lost else Vector2.ZERO
 	if not witch_reply.is_empty() and clock>=witch_tap_until and message==witch_reply:
-		message="Sort every kitten to break the witch's spell"
+		message=""
 		witch_reply=""
 		refresh()
 	update_actors()
-	wizard.allow_idle = not entering and not busy and not won and not lost and pending_reward<0 and not drag_active
+	wizard.allow_idle = not entering and not busy and not won and not lost and pending_reward<0 and not drag_active and not wizard.presentation_busy
 	if tutorial_until>0 and clock>=tutorial_until:
 		tutorial_until = -1
 		refresh()
@@ -869,7 +926,10 @@ func _process(delta: float) -> void:
 		if not rescue_sound_played and clock-win_at>=0.53:
 			rescue_sound_played = true
 			audio.play("spell_break")
-			wizard.defeat()
+			if wizard.presentation_busy:witch_defeat_waiting=true
+			else:wizard.defeat()
+		if witch_defeat_waiting and not wizard.presentation_busy:
+			witch_defeat_waiting=false;wizard.defeat()
 		if not escape_sound_played and clock-win_at>=0.72:
 			escape_sound_played = true
 			audio.play("escape")
@@ -877,15 +937,13 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func update_speech(delta: float) -> void:
-	var blocked := entering
-	if not blocked: speech_age += delta
-	var alpha := 0.0 if blocked else smoothstep(.25,.85,speech_age)
-	game_ui.get_node("WitchSpeech").modulate.a = alpha
-	status.modulate.a = alpha
+	witch_dialogue.tick(delta,self)
 
 func provoke_witch() -> void:
-	if screen!="game" or entering or busy or won or lost or clock<witch_tap_until or pending_reward>=0 or wizard.reaction in ["sort","curse"]:return
+	if screen!="game" or wizard.presentation_busy or entering or busy or won or lost or clock<witch_tap_until or pending_reward>=0 or wizard.reaction in ["sort","curse"]:return
 	witch_tap_until=clock+5
+	if wizard.idle_sleeping or wizard.age<wizard.recently_woke_until:
+		wizard.wake_fumble();witch_reply="I wasn't asleep! I was casting with my eyes closed!";message=witch_reply;refresh();return
 	if wizard.near_win:
 		wizard.story_laugh(1.8)
 		wizard.throw_magic(.4)
@@ -1390,6 +1448,7 @@ func transfer(src: int, dst: int, amount: int = 1, from_drag: bool = false) -> v
 			actor.z_index = 0
 			actor.position = finish+Vector2(0,-relative_slot*57*board_scale())
 	tubes[dst].append_array(flight_cats)
+	var combo_event:Dictionary=combo_progress.on_move(history.back(),tubes,src,dst)
 	flight_cats.clear()
 	flying = -1
 	landing_tube = dst
@@ -1405,14 +1464,19 @@ func transfer(src: int, dst: int, amount: int = 1, from_drag: bool = false) -> v
 			save_progress()
 		if not solved(tubes):
 			reaction_tube = dst
-			wizard.react_to_sort()
+			if int(combo_event.get("tier",0))>0:wizard.react_combo()
+			else:wizard.react_to_sort()
 		effects.append({"point":cat_position(dst,2),"age":0.0})
 	else:
 		audio.play("land")
-		if count>=2: wizard.react_good_move()
+		if int(combo_event.get("tier",0))>0:wizard.react_combo()
+		elif count>=2:wizard.react_good_move()
 	message = "Lovely! Keep the kittens together."
 	if is_complete(tubes[dst]): message = "The spell is weaker! Keep sorting."
 	won = solved(tubes)
+	if won:combo_progress.finish()
+	register_star_coins()
+	if is_instance_valid(combo_fx):combo_fx.advance(combo_progress.units(),combo_event,is_complete(tubes[dst]))
 	if won:
 		win_at = clock
 		wizard.angry = true
@@ -1423,9 +1487,10 @@ func transfer(src: int, dst: int, amount: int = 1, from_drag: bool = false) -> v
 		best_moves[key] = mini(int(best_moves.get(key, moves)), moves)
 		var target := move_target()
 		var new_rescue: bool=not wallet.records.has(key)
-		level_reward = wallet.award(level_index,moves,target,hint_used or extra_used,str(levels[level_index].get("difficulty",""))=="hard")
+		level_reward = wallet.award(level_index,moves,target,hint_used or extra_used,str(levels[level_index].get("difficulty",""))=="hard",combo_progress.stars())
 		if is_instance_valid(leaderboard):
 			leaderboard.queue_score(level_index,int(level_reward.get("score",0)))
+		level_reward["coins"]=int(level_reward.get("coins",0))+round_star_coins
 		level_reward["keepsake"]=new_rescue and (level_index+1)%10==0
 		playtest.result(true,moves)
 		save_progress()
@@ -1444,6 +1509,8 @@ func transfer(src: int, dst: int, amount: int = 1, from_drag: bool = false) -> v
 	if won:
 		var finished_level := level_index
 		await get_tree().create_timer(4.2).timeout
+		while won and screen=="game" and level_index==finished_level and is_instance_valid(combo_fx) and combo_fx.active():
+			await get_tree().process_frame
 		if won and screen=="game" and level_index==finished_level:
 			show_win()
 
@@ -1498,6 +1565,9 @@ func clear_win(stop_audio: bool = true) -> void:
 	win_ui = null
 
 func show_win() -> void:
+	audio.stop_witch_emotions()
+	if is_instance_valid(combo_fx):combo_fx.queue_free()
+	combo_fx=null
 	audio.stop_cue("witch_cry")
 	clear_win()
 	ui.hide()
@@ -1534,6 +1604,7 @@ func undo() -> void:
 	playtest.event("undos")
 	curse.clear()
 	tubes = history.pop_back()
+	combo_progress.undo(tubes)
 	mischief.on_undo(history.size())
 	moves = maxi(0, moves - 1)
 	selected = -1

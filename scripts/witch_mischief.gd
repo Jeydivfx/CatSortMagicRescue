@@ -44,6 +44,7 @@ func choose_targets(g) -> Array[int]:
 			if g.is_complete(g.tubes[b]) and g.tubes[a].back()!=g.tubes[b].back():return [a,b]
 	return []
 func try_cast(g) -> bool:
+	if g.wizard.presentation_busy:return false
 	if not due() or not phase.is_empty() or g.screen!="game" or g.entering or g.busy or g.drag_active or g.won or g.lost or g.pending_reward>=0:return false
 	if not g.audio.suspension_reasons.is_empty() or g.curse.pending>=0 or g.curse.left>0 or g.wizard.reaction in ["sort","curse","mischief"]:return false
 	var pair:=choose_targets(g)

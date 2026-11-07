@@ -44,3 +44,7 @@ Keep Godot `.import` and `.uid` metadata alongside source assets. `.godot/` is r
 Build outputs, source-film editing work, previews, credentials and local backups are ignored.
 Reusable composition/generation tools remain in `scripts/`; one-time code rewriting and obsolete screenshot capture scripts were removed.
 Asset licenses and credits remain alongside their source folders. Original result fanfare is reproducible with `scripts/create_result_jingle.py` (NumPy required).
+
+## Combo star-progress update
+
+See [COMBO_STAR_SYSTEM.md](COMBO_STAR_SYSTEM.md). The combo bonuses fill the star meter, not the leaderboard score. Run `verify_combo_rewards.gd`, `verify_combo_gameplay.gd`, and `verify_combo_timeline.gd` for the current effects and progression checks. The old central-star popup has been removed.
