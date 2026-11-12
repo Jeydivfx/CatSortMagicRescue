@@ -10,8 +10,12 @@ func run()->void:
   var e=c.on_move(before,state,i*2,i*2+1);assert(e.kind=="good")
   if e.tier>0:seen.append([e.tier,e.bonus])
   assert(c.units()<=30 and c.bonus_units<=10)
- assert(seen==[[3,2],[5,3],[10,5]] and c.streak==10 and c.units()==30 and c.stars()==3)
+ assert(seen==[[4,2],[7,3],[10,5]] and c.streak==10 and c.units()==19 and c.stars()==1)
  c.undo(state);assert(c.streak==0 and c.claimed.size()==3 and c.bonus_units==10)
+ c.reset([[0,0,0],[0],[]]);c.finish(1,3);assert(c.stars()==3 and c.bonus_units==0)
+ c.reset([[0,0,0],[0],[]]);c.finish(4,3);assert(c.stars()==2)
+ c.reset([[0,0,0],[0],[]]);c.finish(5,3);assert(c.stars()==1)
+ c.reset([[0,0,0],[0],[]]);c.bonus_units=10;c.finish(4,3);assert(c.stars()==3)
  var small:Array=[[0],[0],[1],[]];c.reset(small)
  var before=small.duplicate(true);small[1].append(small[0].pop_back());c.on_move(before,small,0,1);assert(c.streak==1)
  before=small.duplicate(true);small[3].append(small[2].pop_back());assert(c.on_move(before,small,2,3).kind=="neutral" and c.streak==1)
@@ -23,11 +27,11 @@ func run()->void:
  var cues:Array=[];g.audio.cue_played.connect(func(name):cues.append(name))
  for code in ["en","fa"]:
   g.change_language(code)
-  for tier in [3,5,10]:
-   var fx=g.combo_fx;fx.clear();fx.advance(0);fx.advance(8,{"tier":tier,"bonus":{3:2,5:3,10:5}[tier],"units":8},true)
+  for tier in [4,7,10]:
+   var fx=g.combo_fx;fx.clear();fx.advance(0);fx.advance(8,{"tier":tier,"bonus":{4:2,7:3,10:5}[tier],"units":8},true)
    assert(fx.mouse_filter==Control.MOUSE_FILTER_IGNORE)
-   await create_timer(.75 if tier!=10 else 1.05).timeout
-   assert(fx.particles.size()==35 and fx.active())
+   await create_timer(.42).timeout
+   assert(fx.particles.size()==35 and fx.active() and is_equal_approx(fx.duration, .8))
    RenderingServer.force_draw();root.get_texture().get_image().save_png("res://video_work/combo_"+str(tier)+"_"+code+".png")
    await create_timer(1.4).timeout;assert(not fx.active())
    assert(fx.presented_units==8)

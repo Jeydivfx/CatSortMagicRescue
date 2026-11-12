@@ -684,6 +684,7 @@ func build_ui() -> void:
 	banner.size.x = 720
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.name = "BannerReservation"
+	banner.visible = ads.is_enabled()
 
 func load_level(index: int) -> void:
 	audio.stop_witch_emotions()
@@ -749,13 +750,14 @@ func load_level(index: int) -> void:
 	combo_fx=preload("res://scripts/combo_reward_effect.gd").new();combo_fx.game=self;add_child(combo_fx)
 	combo_fx.progress_presented.connect(refresh)
 	combo_fx.tier_started.connect(func(tier:int):
+		witch_dialogue.tick(0.0,self)
 		if tier==10:pending_witch_joke="witch_combo_ten")
 	hud.reset_progress(0,3)
 	refresh()
 
 func refresh() -> void:
 	undo_button.text = L.t("Undo")
-	undo_button.disabled = entering or busy or won or history.is_empty() or pending_reward>=0
+	undo_button.disabled = entering or busy or won or (history.is_empty() and (undo_left>0 or ads.is_enabled())) or pending_reward>=0
 	coin_label.text = L.t(str(wallet.coins))
 	score_label.text = L.t("Score %d" % wallet.total_score)
 	level_label.text = L.t(("Hard • Level %d" if levels[level_index].get("difficulty","")=="hard" else "Level %d") % [level_index+1])
@@ -794,11 +796,11 @@ func refresh() -> void:
 	hint_button.disabled = hint_button.disabled or entering
 	tube_button.disabled = tube_button.disabled or entering
 	undo_button.caption_override = L.t("Undo")
-	undo_button.subtitle = L.digits("× %d" % undo_left) if undo_left>0 else L.t("VIDEO")
+	undo_button.subtitle = L.digits("× %d" % undo_left) if undo_left>0 else reward_subtitle()
 	hint_button.caption_override = L.t("Hint")
 	hint_button.subtitle = "● %d" % wallet.hint_price(level_index)
 	tube_button.caption_override = L.t("+ Tube  >").replace("+", "").replace(">", "").strip_edges()
-	tube_button.subtitle = L.t("VIDEO")
+	tube_button.subtitle = reward_subtitle()
 	rescued_label.hide()
 	for action_button in [undo_button,hint_button,tube_button]:
 		action_button.symbol_scale=.82 if level_index<2 else 1.0
@@ -1474,7 +1476,7 @@ func transfer(src: int, dst: int, amount: int = 1, from_drag: bool = false) -> v
 	message = "Lovely! Keep the kittens together."
 	if is_complete(tubes[dst]): message = "The spell is weaker! Keep sorting."
 	won = solved(tubes)
-	if won:combo_progress.finish()
+	if won:combo_progress.finish(moves,move_target())
 	register_star_coins()
 	if is_instance_valid(combo_fx):combo_fx.advance(combo_progress.units(),combo_event,is_complete(tubes[dst]))
 	if won:
@@ -1550,7 +1552,11 @@ func show_loss() -> void:
 	loss_story.size = Vector2(360,95)
 	loss_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button_at("Try again",Rect2(200,410,320,64),func(): start_game(level_index,true),Color("629967"))
-	button_at(L.t("Undo")+"  "+(L.digits("× %d" % undo_left) if undo_left>0 else L.t("VIDEO")),Rect2(200,492,320,60),request_undo,Color("76648f"))
+	button_at(L.t("Undo")+"  "+(L.digits("× %d" % undo_left) if undo_left>0 else reward_subtitle()),Rect2(200,492,320,60),func():
+		if undo_left==0 and not ads.is_enabled():
+			loss_story.text = L.t("Coming soon!")
+		else:
+			request_undo(),Color("76648f"))
 	button_at("Home",Rect2(260,579,200,44),func(): show_menu(),Color("42566f"))
 	ui = previous
 	L.restyle_tree(loss_ui)
@@ -1619,7 +1625,7 @@ func undo() -> void:
 	refresh()
 
 func request_undo() -> void:
-	if entering or busy or won or history.is_empty() or pending_reward>=0:
+	if entering or busy or won or (history.is_empty() and (undo_left>0 or ads.is_enabled())) or pending_reward>=0:
 		return
 	if undo_left>0:
 		undo()
@@ -1664,7 +1670,14 @@ func request_extra_tube() -> void:
 		return
 	request_reward("tube")
 
+func reward_subtitle() -> String:
+	return L.t("VIDEO" if ads.is_enabled() else "Coming soon!")
+
 func request_reward(kind: String) -> void:
+	if not ads.is_enabled():
+		message = "Coming soon!"
+		refresh()
+		return
 	if pending_reward>=0:
 		return
 	pending_reward_kind = kind

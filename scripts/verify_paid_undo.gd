@@ -7,7 +7,14 @@ func run()->void:
  g.history=[state.duplicate(true),state.duplicate(true),state.duplicate(true),state.duplicate(true),state.duplicate(true)];g.moves=5
  for remaining in [2,1,0]:
   g.request_undo();assert(g.undo_left==remaining and g.wallet.coins==30)
- assert(g.moves==2 and g.history.size()==2 and g.undo_button.subtitle==g.L.t("VIDEO"))
+ assert(g.moves==2 and g.history.size()==2 and g.undo_button.subtitle==g.L.t("Coming soon!"))
+ assert(not g.game_ui.get_node("BannerReservation").visible and not is_instance_valid(g.ads.provider))
+ g.request_undo();assert(g.pending_reward<0 and g.history.size()==2 and g.status.text==g.L.t("Coming soon!"))
+ var tube_count=g.tubes.size()
+ g.request_extra_tube();assert(g.pending_reward<0 and g.tubes.size()==tube_count)
+ g.ads.configuration["enabled"]=true
+ g.refresh()
+ assert(g.undo_button.subtitle==g.L.t("VIDEO"))
  g.undo();assert(g.history.size()==2)
  g.request_undo();assert(g.pending_reward>=0 and g.history.size()==2)
  g.cancel_reward();assert(g.undo_left==0 and g.history.size()==2)

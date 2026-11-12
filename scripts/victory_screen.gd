@@ -62,11 +62,20 @@ func setup(atlas: Texture2D, moves: int, best: int, last_level: bool, gentle: bo
 	cat=preload("res://scripts/cat_actor.gd").new();cat.setup(atlas,1,.8);cat.forced_face=2;hero.add_child(cat)
 	crown=Node2D.new();crown.name="AttachedCrown";cat.add_child(crown);crown.z_index=2;crown.draw.connect(func():draw_crown(crown))
 	card=Panel.new();card.name="ResultStats";card.size=Vector2(492,270);card.add_theme_stylebox_override("panel",box(Color(.09,.12,.24,.92),28,Color("434c83")));add_child(card);card.position=Vector2(114,575)
-	for i in range(3):
-		var caption=label(["Moves:","Best:","Score:"][i],Rect2(114,12+i*55,230,44),23,Color("d8dbe5"),card);caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	move_label=label("0",Rect2(327,10,80,44),25,Color("ffe8b7"),card)
-	label(L.digits(str(best)),Rect2(327,65,80,44),25,Color("ffe8b7"),card)
-	score_label=label("0",Rect2(302,120,105,44),25,Color("ffe8b7"),card)
+	var stat_captions := ["Moves:", "Best:", "Score:"]
+	var stat_values := ["0", L.digits(str(best)), "0"]
+	for i in range(stat_captions.size()):
+		var row_y := 10 + i * 55
+		var caption := label(stat_captions[i], Rect2(114, row_y, 210, 49), 23, Color("d8dbe5"), card)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var value := label(stat_values[i], Rect2(324, row_y, 83, 49), 25, Color("ffe8b7"), card)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if i == 0:
+			move_label = value
+		elif i == 2:
+			score_label = value
 	var decor=Node2D.new();card.add_child(decor);card.move_child(decor,0)
 	best_icon=preload("res://scripts/ranking_badges.gd").texture(0)
 	decor.draw.connect(func():

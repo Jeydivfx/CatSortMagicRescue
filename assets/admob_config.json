@@ -1,4 +1,5 @@
 {
+  "enabled": false,
   "test_mode": true,
   "android": {
     "app_id": "ca-app-pub-8683775581688444~2374561987",

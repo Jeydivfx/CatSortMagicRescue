@@ -17,7 +17,7 @@ func run()->void:
  for i in range(88):
   var pose=P.sample("sort_grumble",i/60.0);assert(pose.body_y==0 and pose.staff_drop==0)
  g.combo_fx.advance(10,{"tier":3,"bonus":2,"units":10});g.combo_fx.set_process(false);g.combo_fx.begin_next();g.combo_fx.age=.5;g.combo_fx.layout_effect();g.combo_fx.modulate.a=1;g.combo_fx.art.queue_redraw()
- assert(g.combo_fx.plaque.bg_color.a>.9)
+ assert(g.combo_fx.first.get_theme_constant("outline_size")>=12)
  await process_frame;await process_frame
  if not DisplayServer.get_name()=="headless":root.get_texture().get_image().save_png("res://video_work/combo_plaque_review.png")
  g.free();print("PASS alternating sort reactions, sleeping wake, deferred sort, no grumble projectile, fixed pose and readable plaque");quit()

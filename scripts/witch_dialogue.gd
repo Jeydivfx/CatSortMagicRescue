@@ -41,6 +41,7 @@ var rendered_locale:=""
 func reset()->void:
  source_seen="";current="";priority=0;remaining=0;age=0;recent.clear();next_small_line=0;rendered_locale=""
 func resolve(source:String,g)->Dictionary:
+ if source=="Coming soon!":return {"line":source,"priority":4,"duration":2.0}
  if source=="Lovely! Keep the kittens together." or source.begins_with("Drag "):return {}
  var line=String(LINES.get(source,""));var p=1
  if source=="The spell is weaker! Keep sorting.":line=["No! Another crack in my spell!","Not another one! Leave my spell alone!","Stop that! Those kittens are mine!","At least meow quietly on your way out!"][(g.moves+g.level_index)%4]

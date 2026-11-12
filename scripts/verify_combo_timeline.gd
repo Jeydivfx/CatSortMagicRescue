@@ -4,8 +4,8 @@ func run()->void:
  var g=load("res://main.tscn").instantiate();root.add_child(g);g.persistence_enabled=false;g.audio.set_enabled(true);g.audio.set_music_enabled(false)
  g.start_game(2);g.cancel_witch_entry();g.hud.reset_progress(0,3)
  var fx=g.combo_fx;var events:Array=[];g.audio.cue_played.connect(func(name):events.append(name))
- fx.advance(10,{"tier":3,"bonus":2,"units":10},true)
- fx.advance(20,{"tier":5,"bonus":3,"units":20})
+ fx.advance(10,{"tier":4,"bonus":2,"units":10},true)
+ fx.advance(20,{"tier":7,"bonus":3,"units":20})
  fx.advance(30,{"tier":10,"bonus":5,"units":30})
  assert(fx.latest_units==30 and fx.presented_units==0)
  await create_timer(.4).timeout

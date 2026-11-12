@@ -34,10 +34,13 @@ func mark_presented(id: int) -> void:
 
 func _ready() -> void:
 	configuration = JSON.parse_string(FileAccess.get_file_as_string("res://assets/admob_config.json"))
-	if OS.has_feature("android"):
+	if is_enabled() and OS.has_feature("android"):
 		provider = preload("res://scripts/admob_provider.gd").new()
 		provider.manager = self
 		add_child(provider)
+
+func is_enabled() -> bool:
+	return bool(configuration.get("enabled", true))
 
 func get_ad_unit(format_name: String) -> String:
 	var section := "google_demo" if bool(configuration.get("test_mode", true)) else "android"
@@ -46,7 +49,7 @@ func get_ad_unit(format_name: String) -> String:
 # An Android adapter must emit earned ONLY from the SDK's earned-reward event.
 # Closing, failing, or merely showing an ad must never grant a reward.
 func begin_reward() -> int:
-	if pending_id >= 0:
+	if not is_enabled() or pending_id >= 0:
 		return -1
 	sequence += 1
 	pending_id = sequence
