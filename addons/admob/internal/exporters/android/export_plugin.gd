@@ -109,13 +109,12 @@ func _get_android_manifest_application_element_contents(
 			% [lib_name, lib.get_full_path()]
 		)
 
-	var app_id := (
-		_get_setting(
-			ProjectSettingsService.get_android_setting_path("app_id"),
-			ProjectSettingsService.ANDROID_DEFAULT_APP_ID
-		)
-		as String
-	)
+	# Use the same build selection as runtime ad units.
+	var ads_config = JSON.parse_string(FileAccess.get_file_as_string("res://assets/admob_config.json"))
+	var app_id: String = preload("res://scripts/admob_settings.gd").app_id(ads_config, _debug)
+	if app_id.is_empty():
+		push_error("Set android.app_id in assets/admob_config.json before a release export.")
+
 	content.append(
 		"""
 	<meta-data

@@ -81,6 +81,7 @@ var hint_button: Button
 var tube_button: Button
 var reward_ui: Control
 var rewarded_level := -1
+var process_mode_before_ad := Node.PROCESS_MODE_INHERIT
 var pending_reward := -1
 var best_moves: Dictionary = {}
 var win_ui: Control
@@ -142,8 +143,17 @@ func _ready() -> void:
 	add_child(ads)
 	ads.reward_earned.connect(on_tube_reward)
 	ads.request_finished.connect(on_reward_finished)
-	ads.presentation_changed.connect(func(showing: bool): audio.set_suspended("ad",showing))
+	ads.presentation_changed.connect(func(showing: bool):
+		audio.set_suspended("ad",showing)
+		if showing:
+			process_mode_before_ad = process_mode
+			process_mode = Node.PROCESS_MODE_DISABLED
+		else:
+			process_mode = process_mode_before_ad)
 	ads.banner_geometry_changed.connect(fit_mobile_screen)
+	ads.privacy_options_changed.connect(func():
+		if screen=="settings":
+			show_menu("settings"))
 	cat_atlas = load("res://assets/cats_expressions.png")
 	advanced_cat_atlas = load("res://assets/cats_advanced.png")
 	cat_layer = Node2D.new()
@@ -684,7 +694,7 @@ func build_ui() -> void:
 	banner.size.x = 720
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.name = "BannerReservation"
-	banner.visible = ads.is_enabled()
+	banner.visible = false
 
 func load_level(index: int) -> void:
 	audio.stop_witch_emotions()
@@ -1476,7 +1486,9 @@ func transfer(src: int, dst: int, amount: int = 1, from_drag: bool = false) -> v
 	message = "Lovely! Keep the kittens together."
 	if is_complete(tubes[dst]): message = "The spell is weaker! Keep sorting."
 	won = solved(tubes)
-	if won:combo_progress.finish(moves,move_target())
+	if won:
+		combo_progress.finish(moves,move_target())
+		ads.record_level_win(level_index)
 	register_star_coins()
 	if is_instance_valid(combo_fx):combo_fx.advance(combo_progress.units(),combo_event,is_complete(tubes[dst]))
 	if won:
@@ -1680,9 +1692,15 @@ func request_reward(kind: String) -> void:
 		return
 	if pending_reward>=0:
 		return
+	if not OS.has_feature("android") and not OS.is_debug_build():
+		message = "Video unavailable. Please try again later."
+		refresh()
+		return
 	pending_reward_kind = kind
 	playtest.event("video_requests")
 	pending_reward = ads.begin_reward()
+	if pending_reward < 0:
+		return
 	rewarded_level = level_index
 	if OS.has_feature("android"):
 		ads.request_provider(pending_reward)
@@ -1769,6 +1787,13 @@ func get_banner_rect() -> Rect2:
 	return Rect2(-position.x,extent.y-position.y-height,extent.x,height)
 
 func next_level() -> void:
+	if not won or screen != "game":
+		return
+	if level_index + 1 >= unlocked or level_index + 1 >= levels.size():
+		return
+	ads.continue_after_interstitial(level_index, advance_to_next_level)
+
+func advance_to_next_level() -> void:
 	if level_index + 1 < unlocked and level_index + 1 < levels.size():
 		load_level(level_index + 1)
 		playtest.begin(level_index,persistence_enabled)

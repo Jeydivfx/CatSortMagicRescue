@@ -1,13 +1,14 @@
 {
-  "enabled": false,
-  "test_mode": true,
+  "enabled": true,
   "android": {
     "app_id": "ca-app-pub-8683775581688444~2374561987",
-    "rewarded_unit_id": "ca-app-pub-8683775581688444/3227856538",
-    "banner_unit_id": "ca-app-pub-8683775581688444/2182990299"
+    "banner_unit_id": "ca-app-pub-8683775581688444/5101441873",
+    "interstitial_unit_id": "ca-app-pub-8683775581688444/9910915427",
+    "rewarded_unit_id": "ca-app-pub-8683775581688444/5971670410"
   },
-  "google_demo": {
-    "rewarded_unit_id": "ca-app-pub-3940256099942544/5224354917",
-    "banner_unit_id": "ca-app-pub-3940256099942544/6300978111"
+  "interstitial": {
+    "wins_between_ads": 3,
+    "minimum_interval_seconds": 120,
+    "skip_first_levels": 3
   }
 }

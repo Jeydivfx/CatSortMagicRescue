@@ -1,56 +1,49 @@
-# Android AdMob test setup
+# Direct AdMob configuration
 
-Account IDs supplied by the project owner are stored in
-`assets/admob_config.json`. `test_mode` defaults to true; ads_manager.get_ad_unit
-selects Google's demo units until explicitly switched to production. The owner's
-App ID is `ca-app-pub-8683775581688444~2374561987`, banner is
-`ca-app-pub-8683775581688444/2182990299`, and rewarded is
-`ca-app-pub-8683775581688444/3227856538`. These are production account IDs, not
-Google demo IDs. For this project configure the plugin with the owner's App ID;
-keep demo ad unit selection enabled during development.
+The project uses Poing AdMob 5.1.0 with Google's Mobile Ads SDK directly. No Appodeal integration or dependency was found in this checkout.
 
-Current state (October 24): Poing AdMob 5.1.0 and the official Godot 4.7.2
-Android AARs are installed. Gradle build and Internet permission are enabled.
-The Android provider initializes MobileAds, requests a fixed bottom test banner,
-preloads rewarded video, grants an extra tube only from earned reward, and
-handles dismissal, failure and retry. Desktop still uses the preview.
-The vendor headless binary installer is locally patched to skip disabled iOS.
-Google demo units remain enabled. Actual ad delivery requires an Android device
-with network access; local builds and unit tests do not prove ad delivery.
+## Enter production IDs
 
-1. In Godot AssetLib install **AdMob by Poing Studios**, compatible with Godot
-   4.5+. Enable it under Project > Project Settings > Plugins.
-2. Install its Android native dependency using Project > Tools > AdMob Manager
-   > Android > Download & Install (if automatic installation did not complete).
-3. Project > Install Android Build Template. In the Android export preset enable
-   **Use Gradle Build**. Keep Internet permission enabled.
-4. Project Settings > Admob > General: enable Android and use Google's test
-   App ID: `ca-app-pub-3940256099942544~3347511713`.
-5. Initialize MobileAds once. Create a bottom banner using the plugin's AdView
-   API and load the banner test unit below. For an extra tube, preload a rewarded
-   ad, present it after the user selects the tube button, then forward ONLY the
-   SDK earned-reward callback to ads_manager.finish_reward(id, COMPLETED).
-   Dismissal without reward, load failure, or show failure must finish the request
-   as CANCELLED/UNAVAILABLE. Guard against duplicate callbacks and level changes.
-6. Export a fresh debug APK and deploy to the Android phone. A Google test banner
-   must visibly identify itself as a test ad. Desktop preview is not proof that
-   the Android SDK works.
+Edit assets/admob_config.json under android.
 
-Google Android demo ad units:
-- Fixed banner: `ca-app-pub-3940256099942544/6300978111`
-- Anchored adaptive banner: `ca-app-pub-3940256099942544/9214589741`
-- Rewarded: `ca-app-pub-3940256099942544/5224354917`
+- app_id is the AdMob App ID containing a tilde.
+- banner_unit_id is the banner ad unit ID.
+- interstitial_unit_id is the interstitial ad unit ID. It is currently empty.
+- rewarded_unit_id is the rewarded ad unit ID used for extra tubes and extra Undo moves.
 
-For an adaptive banner reserve its reported height in the UI. The existing
-102-unit bottom reservation is intended for a standard banner; do not let an
-ad overlap gameplay controls. Replace test IDs only when preparing production.
+The existing owner-supplied App, banner and rewarded IDs are retained. An empty or malformed production unit ID disables that format. There is no production fallback to a demo ID.
 
-Primary documentation:
-- https://poingstudios.github.io/godot-admob-plugin/
+## Debug and Release
+
+Godot's Debug build automatically selects Google's fixed demo IDs for all three formats. The Android exporter also selects Google's demo App ID. There is no manual test_mode switch.
+
+For a Release export, turn off Export With Debug. Ad units and the manifest App ID are read from android in assets/admob_config.json. Re-export after changing IDs.
+
+Development on a physical phone should also use a Debug export. A Release build on a personal phone requests real ads.
+
+The existing plugin Android exporter has a project-specific change to select the App ID from the JSON configuration for each build. Preserve this customization when updating the vendor plugin.
+
+## Placement and rewards
+
+The bottom banner uses the existing reserved space. Rewarded ads remain opt-in through Tube and Undo after three free undos. Rewards are issued only by the SDK's earned callback.
+
+An interstitial is considered when the user presses Next Level on the results screen. The first three campaign levels are excluded. Three distinct eligible wins per session and at least 120 seconds since session start or the previous fullscreen ad/form are required. The first possible placement is after level 6. Duplicate wins in one session do not increase the counter. When an ad is unavailable, Next Level proceeds immediately. Ads are never shown later merely because an asynchronous load completes.
+
+A shown interstitial resets the eligible-win counter. Closing or failing to show continues once. Banner visibility follows story/fullscreen visibility. Audio and gameplay pause during fullscreen ads/forms.
+
+## Consent
+
+The native provider updates UMP consent at startup before loading ads. Configure and publish the appropriate message for this app in AdMob Privacy & messaging. When UMP requires privacy options, Settings exposes Privacy choices. The consent status uses the API exposed by the installed plugin.
+
+## Verification
+
+scripts/verify_admob_flow.gd checks build ID routing, interstitial timing, unloaded ads, failure/dismissal continuation and duplicate reward protection using SDK test doubles. Running it with --editor also checks generated Debug and Release manifest snippets.
+
+scripts/verify_paid_undo.gd checks the existing three free undos, rewards, cancellation and the temporary disabled-ad path.
+
+These checks do not demonstrate live delivery on Android. A Debug export still needs an on-device check of the Google test banner, interstitial dismissal, and rewarded completion/cancellation.
+
+Official references
 - https://developers.google.com/admob/android/test-ads
-- https://codelabs.developers.google.com/codelabs/admob-ads-in-flutter
-
-UI update: the project now expands its canvas to the screen aspect ratio, centers
-the board without stretching cats, fills the background, anchors the reserved
-banner at the physical bottom, and requests fullscreen on Android. Android's
-immersive export option was already enabled. Montserrat Bold 700 is bundled with OFL.
+- https://developers.google.com/admob/android/next-gen/interstitial
+- https://developers.google.com/admob/android/next-gen/privacy

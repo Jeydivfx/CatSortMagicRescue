@@ -9,6 +9,7 @@
 /android/build/assetPackInstallTime/build/
 /android/build/libs/
 /android/build/local.properties
+/assets/admob_config.json
 *.apk
 *.aab
 *.pck

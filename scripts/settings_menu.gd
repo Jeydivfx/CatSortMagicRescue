@@ -67,4 +67,7 @@ static func build(g)->void:
 	var story=g.button_at("Our story",Rect2(100,801,252,52),func():g.play_story(-1,true),Color("7952a2"));story.title_size=21
 	var credits=g.button_at("Audio credits",Rect2(370,801,252,52),func():g.show_menu("credits"),Color("4a6f9a"));credits.title_size=20
 	var profile=g.button_at("Change name and avatar",Rect2(100,877,524,50),func():preload("res://scripts/name_entry.gd").show(g,false,true),Color("4a6f9a"));profile.name="SettingsProfile";profile.title_size=20
+	if g.ads.privacy_options_required():
+		var privacy=g.button_at("Privacy choices",Rect2(100,932,524,24),g.ads.show_privacy_options,Color("283f60"))
+		privacy.title_size=16
 	var done=g.button_at("Done",Rect2(88,958,544,68),func():g.show_menu(),Color("4a9877"));done.name="SettingsDone";done.title_size=32

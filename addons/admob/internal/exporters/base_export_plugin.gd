@@ -47,7 +47,7 @@ const MEDIATION_LIBS: Array[String] = [
 	"vpon",
 	"zucks"
 ]
-static var KNOWN_LIBS: Array[String] = ["ads"] + MEDIATION_LIBS
+const KNOWN_LIBS = ["ads"] + MEDIATION_LIBS
 
 
 func _get_setting(setting_name: String, default_value):
